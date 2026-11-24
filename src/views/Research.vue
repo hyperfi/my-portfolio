@@ -2,7 +2,6 @@
   <div class="inner-page research-page">
     <section class="page-hero research-hero section-shell">
       <div class="page-hero-grid">
-        <span class="page-number">Research</span>
         <div class="research-hero-content">
           <div class="research-hero-heading research-reveal">
             <h1>Nuclear structure<br>and dynamics.</h1>
@@ -11,7 +10,7 @@
                 I combine microscopic many-body theory, time-dependent simulation, and quantum information
                 science to study collective nuclear dynamics.
               </p>
-              <a href="#publications" class="text-link publication-jump">Browse publications <span>↓</span></a>
+              <a href="#publications" class="text-link publication-jump">Browse publications <ArrowIcon direction="down" /></a>
             </div>
           </div>
         </div>
@@ -27,7 +26,7 @@
           <div class="publication-meta"><span>{{ featuredPaper.journal }}</span></div>
         </div>
         <div class="publication-spotlight-actions">
-          <a :href="featuredPaper.url" target="_blank" rel="noopener noreferrer">Read paper ↗</a>
+          <a :href="featuredPaper.url" target="_blank" rel="noopener noreferrer">Read paper <ArrowIcon /></a>
           <button type="button" @click="copyCitation(featuredPaper)">{{ copiedCitationKey === featuredPaper.key ? 'Citation copied' : 'Copy citation' }}</button>
         </div>
       </article>
@@ -94,7 +93,7 @@
               </div>
             </div>
             <div class="publication-actions">
-              <a v-if="paper.url" :href="paper.url" target="_blank" rel="noopener noreferrer">Read paper ↗</a>
+              <a v-if="paper.url" :href="paper.url" target="_blank" rel="noopener noreferrer">Read paper <ArrowIcon /></a>
               <button type="button" @click="copyCitation(paper)">
                 {{ copiedCitationKey === paper.key ? 'Copied' : 'Copy citation' }}
               </button>
@@ -212,6 +211,7 @@
 <script setup>
 import { computed, onBeforeUnmount, ref } from 'vue'
 import 'katex/dist/katex.css'
+import ArrowIcon from '../components/ArrowIcon.vue'
 import ResearchResponseLab from '../components/ResearchResponseLab.vue'
 import PublicationAuthors from '../components/PublicationAuthors.vue'
 import publications from '../data/publications.json'

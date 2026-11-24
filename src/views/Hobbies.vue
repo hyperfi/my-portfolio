@@ -2,7 +2,6 @@
   <div class="inner-page beyond-page">
     <section class="page-hero section-shell">
       <div class="page-hero-grid">
-        <span class="page-number">Beyond the lab</span>
         <div>
           <h1>A wider field<br>of view.</h1>
           <div class="page-hero-copy">
@@ -22,7 +21,7 @@
         <a v-for="work in creativeWork" :key="work.title" :href="work.url" target="_blank" rel="noopener noreferrer" class="creative-work">
           <figure>
             <img :src="work.image" :srcset="`${work.image.replace('.png', '-640.webp')} 640w, ${work.image.replace('.png', '-1280.webp')} 1280w`" sizes="(max-width: 620px) calc(100vw - 28px), 600px" :alt="work.alt" loading="lazy" width="1280" height="720" />
-            <figcaption><strong>{{ work.title }} ↗</strong><span>{{ work.caption }}</span></figcaption>
+            <figcaption><strong>{{ work.title }} <ArrowIcon /></strong><span>{{ work.caption }}</span></figcaption>
           </figure>
         </a>
       </div>
@@ -62,16 +61,16 @@
               <div class="app-title-row">
                 <img :src="app.icon" alt="" class="app-icon" loading="lazy" />
                 <div>
-                  <span>{{ app.category }}</span>
                   <h3>{{ app.name }}</h3>
                 </div>
               </div>
               <p>{{ app.description }}</p>
               <div class="app-facts" :aria-label="`${app.name} details`">
+                <span>{{ app.category }}</span>
                 <span v-for="fact in app.facts" :key="fact">{{ fact }}</span>
               </div>
               <a :href="app.url" target="_blank" rel="noopener noreferrer" class="app-store-link">
-                View on Google Play <span>↗</span>
+                View on Google Play <ArrowIcon />
               </a>
             </div>
           </article>
@@ -93,7 +92,7 @@
           class="channel-card"
         >
           <span>{{ channel.type }}</span>
-          <strong>{{ channel.name }} ↗</strong>
+          <strong>{{ channel.name }} <ArrowIcon /></strong>
         </a>
       </div>
     </section>
@@ -121,6 +120,7 @@
 </template>
 
 <script setup>
+import ArrowIcon from '../components/ArrowIcon.vue'
 import CreativePractice from '../components/CreativePractice.vue'
 
 const creativeWork = [

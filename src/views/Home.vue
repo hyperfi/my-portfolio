@@ -4,69 +4,29 @@
       <div class="hero-stage reveal">
         <ParticleCollisionField />
 
-        <div class="hero-simulation-meta" aria-hidden="true">
-          <span>2D elastic ensemble</span>
-          <span class="live-indicator">Elastic collisions</span>
-        </div>
-
         <div class="hero-stage-grid">
           <div class="hero-copy">
-            <div class="hero-identity">
+            <p class="hero-identity">
               <strong>Dr Abhishek</strong>
-              <span>Nuclear physicist <br>& quantum researcher</span>
-            </div>
-            <h1>Mapping <br><em>the nucleus.</em></h1>
+              <span>Nuclear physicist and quantum researcher</span>
+            </p>
+            <h1>Mapping the nucleus.</h1>
             <p class="hero-lede">
               I study collective motion in atomic nuclei and build computational methods, from many-body models
               to quantum algorithms, to understand their dynamics.
             </p>
             <div class="hero-actions">
-              <router-link to="/research" class="button button-primary">Explore research <span>↗</span></router-link>
-              <a href="mailto:abhishek@ph.iitr.ac.in" class="button button-quiet">Get in touch <span>→</span></a>
+              <router-link to="/research" class="button button-primary">Explore research</router-link>
+              <a href="mailto:abhishek@ph.iitr.ac.in" class="button button-quiet">Get in touch</a>
             </div>
           </div>
 
           <figure class="hero-portrait">
-            <div class="portrait-orbit" aria-hidden="true"></div>
             <picture>
               <source media="(max-width: 860px)" srcset="/images/Abhishek-mobile.webp" />
               <img src="/images/Abhishek-desktop.webp" alt="Portrait of Dr Abhishek" width="900" height="900" fetchpriority="high" />
             </picture>
-            <figcaption>
-              <span>Research focus</span>
-              <strong>Atomic nuclei / many-body dynamics / quantum information</strong>
-            </figcaption>
           </figure>
-        </div>
-
-        <div class="hero-stage-footer">
-          <div class="hero-disciplines" aria-label="Areas of expertise">
-            <span>Nuclear many-body theory</span>
-            <span>Quantum algorithms</span>
-            <span>Scientific computing</span>
-          </div>
-          <span class="simulation-coordinate" aria-hidden="true">e = 1 · friction = 0 · planar</span>
-        </div>
-      </div>
-    </section>
-
-    <section class="proof-strip" aria-label="Research profile">
-      <div class="section-shell proof-grid">
-        <div>
-          <strong>{{ publicationCount }}</strong>
-          <span>Publications and preprints</span>
-        </div>
-        <div>
-          <strong>TDHF</strong>
-          <span>Microscopic dynamics</span>
-        </div>
-        <div>
-          <strong>QIS</strong>
-          <span>Quantum information science</span>
-        </div>
-        <div>
-          <strong>Open</strong>
-          <span>Reproducible research tools</span>
         </div>
       </div>
     </section>
@@ -78,19 +38,17 @@
         </div>
         <p>
           I work on collective nuclear motion, linear response, and quantum algorithms for
-          many-body systems.
+          many-body systems. The record so far: {{ publicationCount }} publications and preprints.
         </p>
       </div>
 
       <div class="focus-list">
-        <article v-for="(area, index) in focusAreas" :key="area.title" class="focus-item">
-          <span class="focus-index">0{{ index + 1 }}</span>
+        <article v-for="area in focusAreas" :key="area.title" class="focus-item">
           <div>
-            <p class="focus-kicker">{{ area.kicker }}</p>
             <h3>{{ area.title }}</h3>
           </div>
           <p>{{ area.description }}</p>
-          <router-link to="/research" :aria-label="`Read about ${area.title}`">↗</router-link>
+          <router-link to="/research" :aria-label="`Read about ${area.title}`"><ArrowIcon direction="right" /></router-link>
         </article>
       </div>
     </section>
@@ -106,17 +64,14 @@
 
         <div class="simulation-grid">
           <a
-            v-for="(simulation, index) in simulations"
+            v-for="simulation in simulations"
             :key="simulation.title"
             :href="simulation.url"
             target="_blank"
             rel="noopener noreferrer"
             class="simulation-card"
           >
-            <div class="simulation-topline">
-              <span>0{{ index + 1 }}</span>
-              <span>{{ simulation.domain }}</span>
-            </div>
+            <p class="simulation-topline">{{ simulation.domain }}</p>
             <figure class="simulation-preview">
               <img
                 :src="simulation.thumbnail"
@@ -128,7 +83,7 @@
             </figure>
             <h3>{{ simulation.title }}</h3>
             <p>{{ simulation.description }}</p>
-            <span class="card-link">{{ simulation.cta || 'Launch simulation' }} ↗</span>
+            <span class="card-link">{{ simulation.cta || 'Launch simulation' }} <ArrowIcon /></span>
           </a>
         </div>
       </div>
@@ -139,6 +94,7 @@
 
 <script setup>
 import { computed } from 'vue'
+import ArrowIcon from '../components/ArrowIcon.vue'
 import ParticleCollisionField from '../components/ParticleCollisionField.vue'
 import publications from '../data/publications.json'
 
@@ -150,17 +106,14 @@ const publicationCount = computed(() => (
 
 const focusAreas = [
   {
-    kicker: 'Quantum response',
     title: 'Algorithms for nuclear dynamics',
     description: 'Designing quantum circuits to calculate nuclear linear-response observables.'
   },
   {
-    kicker: 'Microscopic structure',
     title: 'Collective motion in deformed nuclei',
     description: 'Resolving giant resonances and fine structure with linear-response models, triaxial potentials, and wavelet analysis.'
   },
   {
-    kicker: 'Scientific software',
     title: 'Many-body simulation',
     description: 'Extending tools such as Sky3D to connect three-dimensional time evolution with experimental strength functions.'
   }

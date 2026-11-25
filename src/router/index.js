@@ -33,14 +33,49 @@ const router = createRouter({
 
 export const navigationIssue = ref(null)
 
-router.onError(createRouteRecovery({
+// Lazy pages (Research carries KaTeX) can take a moment on a slow connection.
+// Show progress only when a navigation is actually slow, so cached pages never flash a bar.
+export const navigationPending = ref(false)
+const PROGRESS_DELAY_MS = 120
+let progressTimer
+
+function finishNavigation() {
+  clearTimeout(progressTimer)
+  navigationPending.value = false
+}
+
+router.beforeEach((to, from) => {
+  if (to.path === from.path) return
+  clearTimeout(progressTimer)
+  progressTimer = setTimeout(() => { navigationPending.value = true }, PROGRESS_DELAY_MS)
+})
+
+// Start downloading a page's code as soon as a visitor points at, focuses or touches its link.
+const prefetched = new Set()
+export function prefetchRoute(href) {
+  let resolved
+  try { resolved = router.resolve(href) } catch { return }
+  if (prefetched.has(resolved.path)) return
+  prefetched.add(resolved.path)
+  for (const record of resolved.matched) {
+    const load = record.components?.default
+    if (typeof load === 'function' && !load.prototype) load().catch(() => prefetched.delete(resolved.path))
+  }
+}
+
+const recoverRoute = createRouteRecovery({
   location: window.location,
   getStorage: () => window.sessionStorage,
   isOnline: () => navigator.onLine !== false,
   onFailure: (issue) => { navigationIssue.value = issue }
-}))
+})
+router.onError((error, to) => {
+  finishNavigation()
+  recoverRoute(error, to)
+})
 
 router.afterEach((to, from, failure) => {
+  finishNavigation()
   if (failure) return
   navigationIssue.value = null
   const meta = pageMeta[to.path] || pageMeta['/']

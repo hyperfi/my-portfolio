@@ -150,7 +150,7 @@ const apps = [
     name: 'EigenSpace: Quantum Physics 3D',
     category: 'Education',
     description: 'Solve the Schrödinger equation and explore energy levels, wavefunctions, probability densities, and basis contributions in 2D and 3D. The one-time Pro unlock adds custom potentials, imports from supported orbital CSV and KSHELL files, and exports of plots and data.',
-    facts: ['100+ downloads', 'Updated Oct 15, 2026', 'Ad-free', 'No data collected'],
+    facts: ['500+ downloads', 'Updated Oct 15, 2026', 'Ad-free', 'No data collected'],
     url: 'https://play.google.com/store/apps/details?id=com.eigenspace.app',
     icon: '/images/apps/eigenspace-icon.png',
     screenshots: [

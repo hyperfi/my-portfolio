@@ -1,5 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import { ref } from 'vue'
+import { nextTick, ref } from 'vue'
 import { createRouteRecovery } from '../lib/routeRecovery'
 import Home from '../views/Home.vue'
 import pageMeta from '../data/page-meta.json'
@@ -63,6 +63,56 @@ export function prefetchRoute(href) {
   }
 }
 
+// Preload the other pages once the current one has settled, unless the visitor saves data.
+export function preloadPagesWhenIdle(currentPath) {
+  const connection = navigator.connection
+  if (connection?.saveData || /(^|-)2g$/.test(connection?.effectiveType || '')) return
+  const run = () => routes.forEach(route => { if (route.path !== currentPath) prefetchRoute(route.path) })
+  const whenIdle = () => (window.requestIdleCallback ? window.requestIdleCallback(run, { timeout: 4000 }) : setTimeout(run, 2000))
+  if (document.readyState === 'complete') whenIdle()
+  else window.addEventListener('load', whenIdle, { once: true })
+}
+
+// Cross-fade between pages with the View Transitions API where the browser has it.
+// The swap starts after the next page's code has loaded, so the progress bar still covers the wait.
+export const supportsViewTransitions = typeof document !== 'undefined'
+  && typeof document.startViewTransition === 'function'
+  && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+let finishViewTransition = null
+
+if (supportsViewTransitions) {
+  router.beforeResolve((to, from) => {
+    if (to.path === from.path || !from.matched.length) return
+    return new Promise(resolve => {
+      document.startViewTransition(() => new Promise(done => {
+        finishViewTransition = done
+        setTimeout(done, 1500) // never hold the page frozen if the swap stalls
+        resolve()
+      }))
+    })
+  })
+}
+
+async function settleViewTransition() {
+  if (!finishViewTransition) return
+  const done = finishViewTransition
+  finishViewTransition = null
+  await nextTick()
+  done()
+}
+
+// After moving to another page, put keyboard and screen-reader focus on its main heading,
+// so the new page is announced instead of focus staying on the link that was clicked.
+// A link to a section (#area-quantum) focuses that section instead.
+async function focusPageHeading(hash) {
+  await nextTick()
+  const target = hash ? document.getElementById(decodeURIComponent(hash.slice(1))) : null
+  const heading = target || document.querySelector('main h1') || document.querySelector('main')
+  if (!heading) return
+  if (!heading.hasAttribute('tabindex')) heading.setAttribute('tabindex', '-1')
+  heading.focus({ preventScroll: true })
+}
+
 const recoverRoute = createRouteRecovery({
   location: window.location,
   getStorage: () => window.sessionStorage,
@@ -71,13 +121,16 @@ const recoverRoute = createRouteRecovery({
 })
 router.onError((error, to) => {
   finishNavigation()
+  settleViewTransition()
   recoverRoute(error, to)
 })
 
 router.afterEach((to, from, failure) => {
   finishNavigation()
+  settleViewTransition()
   if (failure) return
   navigationIssue.value = null
+  if (from.matched.length && to.path !== from.path) focusPageHeading(to.hash)
   const meta = pageMeta[to.path] || pageMeta['/']
   document.title = meta.title
   const canonical = `https://www.dr-abhishek.com${to.path}`

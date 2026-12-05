@@ -1047,6 +1047,9 @@ img { display: block; max-width: 100%; }
   .footer-shell { gap: 40px; padding-bottom: 40px; }
 }
 
+/* Text for screen readers only. */
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+
 /* Arrow icons (ArrowIcon.vue): one drawn set in place of text glyphs. */
 .arrow-icon {
   display: inline-block; width: 1em; height: 1em; flex: none; margin-left: .2em;
@@ -1060,6 +1063,8 @@ a:hover .arrow-icon--out { transform: translate(2px, -2px); }
 a:hover .arrow-icon--right { transform: translateX(3px); }
 a:hover .arrow-icon--down { transform: translateY(2px); }
 .focus-item > a:hover { transform: none; }
+.publication-actions a { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.publication-actions a .arrow-icon { margin-left: 0; }
 
 /* Labels: plain sentence-case text instead of tiny uppercase monospace.
    DM Mono stays only where it carries data: years, journal/volume/DOI lines, counts. */

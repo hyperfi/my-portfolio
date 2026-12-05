@@ -46,13 +46,13 @@
     <transition name="menu">
       <nav v-if="mobileMenuOpen" id="mobile-navigation" class="mobile-nav" aria-label="Mobile navigation">
         <router-link
-          v-for="(link, index) in navLinks"
+          v-for="link in navLinks"
           :key="link.path"
           :to="link.path"
           :class="{ active: $route.path === link.path }"
           @click="mobileMenuOpen = false"
         >
-          <span>0{{ index + 1 }}</span>{{ link.name }}
+          {{ link.name }}
         </router-link>
         <a href="mailto:abhishek@ph.iitr.ac.in" @click="mobileMenuOpen = false">Get in touch</a>
       </nav>

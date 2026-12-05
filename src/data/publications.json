@@ -1,9 +1,10 @@
 {
-  "generatedAt": "2026-10-30T12:05:53.911Z",
+  "generatedAt": "2026-12-05T18:48:42.701Z",
   "journal_articles": [
     {
       "key": "Abhishek_2026_pairing",
       "title": "Effect of pairing and shape fluctuations on the linear response in warm nuclei",
+      "titleHtml": "Effect of pairing and shape fluctuations on the linear response in warm nuclei",
       "author": "Abhishek, Nabeel Salim, P. Arumugam, and A. K. Rhine Kumar",
       "journal": "Indian Journal of Physics",
       "year": 2026,
@@ -19,6 +20,7 @@
     {
       "key": "PhysRevLett.134.062502",
       "title": "Deformation and Collectivity in Doubly Magic $^{208}\\mathrm{Pb}$",
+      "titleHtml": "Deformation and Collectivity in Doubly Magic <span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msup><mrow></mrow><mn>208</mn></msup><mrow><mi mathvariant=\"normal\">P</mi><mi mathvariant=\"normal\">b</mi></mrow></mrow><annotation encoding=\"application/x-tex\">^{208}\\mathrm{Pb}</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.8141em;\"></span><span class=\"mord\"><span></span><span class=\"msupsub\"><span class=\"vlist-t\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.8141em;\"><span style=\"top:-3.063em;margin-right:0.05em;\"><span class=\"pstrut\" style=\"height:2.7em;\"></span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mtight\"><span class=\"mord mtight\">208</span></span></span></span></span></span></span></span></span><span class=\"mord\"><span class=\"mord mathrm\">Pb</span></span></span></span></span>",
       "author": "J. Henderson, J. Heery, M. Rocchini, M. Siciliano, N. Sensharma, A. D. Ayangeakaa, R. V. F. Janssens, T. M. Kowalewski, Abhishek, P. D. Stevenson, E. Yüksel, B. A. Brown, T. R. Rodriguez, L. M. Robledo, C. Y. Wu, S. Kisyov, C. Müller-Gatermann, V. Bildstein, L. Canete, C. M. Campbell, S. Carmichael, M. P. Carpenter, W. N. Catford, P. Copp, C. Cousins, M. Devlin, D. T. Doherty, P. E. Garrett, U. Garg, L. P. Gaffney, K. Hadynska-Klek, D. J. Hartley, S. F. Hicks, H. Jayatissa, S. R. Johnson, D. Kalaydjieva, F. Kondev, D. Lascar, T. Lauritsen, G. Lotay, N. Marchini, M. Matejska-Minda, S. Nandi, A. Nannini, C. O'Shea, S. Pascu, C. J. Paxman, A. Perkoff, E. E. Peters, Zs. Podolyak, A. Radich, R. Rathod, B. J. Reed, P. H. Regan, W. Reviol, E. Rubino, R. Russell, D. Seweryniak, J. R. Vanhoy, G. L. Wilson, K. Wrzosek-Lipska, S. W. Yates, and I. Zanon",
       "journal": "Phys. Rev. Lett.",
       "year": 2025,
@@ -34,6 +36,7 @@
     {
       "key": "PhysRevLett.134.092501",
       "title": "Increasing Octupole Collectivity across the $Z=64$ Isotopic Chain: $\\mathrm{B(E3)}$ Values in $^{150}\\mathrm{Gd}$",
+      "titleHtml": "Increasing Octupole Collectivity across the <span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>Z</mi><mo>=</mo><mn>64</mn></mrow><annotation encoding=\"application/x-tex\">Z=64</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.6833em;\"></span><span class=\"mord mathnormal\" style=\"margin-right:0.07153em;\">Z</span><span class=\"mspace\" style=\"margin-right:0.2778em;\"></span><span class=\"mrel\">=</span><span class=\"mspace\" style=\"margin-right:0.2778em;\"></span></span><span class=\"base\"><span class=\"strut\" style=\"height:0.6444em;\"></span><span class=\"mord\">64</span></span></span></span> Isotopic Chain: <span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi mathvariant=\"normal\">B</mi><mo stretchy=\"false\">(</mo><mi mathvariant=\"normal\">E</mi><mn>3</mn><mo stretchy=\"false\">)</mo></mrow><annotation encoding=\"application/x-tex\">\\mathrm{B(E3)}</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:1em;vertical-align:-0.25em;\"></span><span class=\"mord\"><span class=\"mord mathrm\">B</span><span class=\"mopen\">(</span><span class=\"mord mathrm\">E3</span><span class=\"mclose\">)</span></span></span></span></span> Values in <span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msup><mrow></mrow><mn>150</mn></msup><mrow><mi mathvariant=\"normal\">G</mi><mi mathvariant=\"normal\">d</mi></mrow></mrow><annotation encoding=\"application/x-tex\">^{150}\\mathrm{Gd}</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.8141em;\"></span><span class=\"mord\"><span></span><span class=\"msupsub\"><span class=\"vlist-t\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.8141em;\"><span style=\"top:-3.063em;margin-right:0.05em;\"><span class=\"pstrut\" style=\"height:2.7em;\"></span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mtight\"><span class=\"mord mtight\">150</span></span></span></span></span></span></span></span></span><span class=\"mord\"><span class=\"mord mathrm\">Gd</span></span></span></span></span>",
       "author": "S. Pascu, E. Yüksel, Abhishek, P. Stevenson, G. H. Bhat, R. N. Mao, K. Nomura, C. Costache, Z. P. Li, N. Mărginean, C. Mihai, T. Naz, Zs. Podolyak, P. H. Regan, A. E. Turturică, R. Borcea, M. Boromiza, D. Bucurescu, S. Călinescu, C. Clisu, A. Coman, I. Dinescu, S. Doshi, D. Filipescu, N. M. Florea, A. Gandhi, I. Gheorghe, A. Ionescu, R. Lică, R. Mărginean, R. E. Mihai, A. Mitu, N. Nazir, A. Negret, C. R. Niță, E. B. O'Sullivan, C. Petrone, S. E. Poulton, J. A. Sheikh, H. K. Singh, L. Stan, S. Toma, G. Turturică, and S. Ujeniuc",
       "journal": "Phys. Rev. Lett.",
       "year": 2025,
@@ -49,6 +52,7 @@
     {
       "key": "PhysRevC.111.034302",
       "title": "Collective excitations in $^{150}\\mathrm{Gd}$",
+      "titleHtml": "Collective excitations in <span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msup><mrow></mrow><mn>150</mn></msup><mrow><mi mathvariant=\"normal\">G</mi><mi mathvariant=\"normal\">d</mi></mrow></mrow><annotation encoding=\"application/x-tex\">^{150}\\mathrm{Gd}</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.8141em;\"></span><span class=\"mord\"><span></span><span class=\"msupsub\"><span class=\"vlist-t\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.8141em;\"><span style=\"top:-3.063em;margin-right:0.05em;\"><span class=\"pstrut\" style=\"height:2.7em;\"></span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mtight\"><span class=\"mord mtight\">150</span></span></span></span></span></span></span></span></span><span class=\"mord\"><span class=\"mord mathrm\">Gd</span></span></span></span></span>",
       "author": "S. Pascu, E. Yüksel, Abhishek, P. Stevenson, G. H. Bhat, R. N. Mao, K. Nomura, C. Costache, Z. P. Li, N. Mărginean, C. Mihai, T. Naz, N. Paar, Zs. Podolyak, P. H. Regan, A. E. Turturică, R. Borcea, M. Boromiza, D. Bucurescu, S. Călinescu, C. Clisu, A. Coman, I. Dinescu, S. Doshi, D. Filipescu, N. M. Florea, A. Gandhi, I. Gheorghe, A. Ionescu, R. Lică, R. Mărginean, R. E. Mihai, A. Mitu, N. Nazir, A. Negret, C. R. Niță, E. B. O'Sullivan, C. Petrone, S. E. Poulton, J. A. Sheikh, H. K. Singh, L. Stan, S. Toma, G. Turturică, and S. Ujeniuc",
       "journal": "Phys. Rev. C",
       "year": 2025,
@@ -64,6 +68,7 @@
     {
       "key": "Bairwa_2025",
       "title": "Integrating physics insights into machine learning: a case study with giant dipole resonance",
+      "titleHtml": "Integrating physics insights into machine learning: a case study with giant dipole resonance",
       "author": "Manish Kumar Bairwa, Abhishek, R Balasubramanian, and P Arumugam",
       "journal": "Physica Scripta",
       "year": 2025,
@@ -79,6 +84,7 @@
     {
       "key": "inj",
       "title": "A Quantum Algorithm for the Linear Response of Nuclei",
+      "titleHtml": "A Quantum Algorithm for the Linear Response of Nuclei",
       "author": "Nifeeya Singh, Abhishek, and P. Arumugam",
       "journal": "Indian Journal of Physics",
       "year": 2025,
@@ -94,6 +100,7 @@
     {
       "key": "ABHISHEK2024109239",
       "title": "The $\\mathrm{TDHF}$ code $\\mathrm{S}$ky$\\mathrm{3D}$ version $\\mathrm{1.2}$",
+      "titleHtml": "The <span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi mathvariant=\"normal\">T</mi><mi mathvariant=\"normal\">D</mi><mi mathvariant=\"normal\">H</mi><mi mathvariant=\"normal\">F</mi></mrow><annotation encoding=\"application/x-tex\">\\mathrm{TDHF}</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.6833em;\"></span><span class=\"mord\"><span class=\"mord mathrm\">TDHF</span></span></span></span></span> code <span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi mathvariant=\"normal\">S</mi></mrow><annotation encoding=\"application/x-tex\">\\mathrm{S}</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.6833em;\"></span><span class=\"mord mathrm\">S</span></span></span></span>ky<span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>3</mn><mi mathvariant=\"normal\">D</mi></mrow><annotation encoding=\"application/x-tex\">\\mathrm{3D}</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.6833em;\"></span><span class=\"mord\"><span class=\"mord mathrm\">3D</span></span></span></span></span> version <span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>1.2</mn></mrow><annotation encoding=\"application/x-tex\">\\mathrm{1.2}</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.6444em;\"></span><span class=\"mord\"><span class=\"mord mathrm\">1.2</span></span></span></span></span>",
       "author": "Abhishek, Paul Stevenson, Yue Shi, Esra Yüksel, and A.S. Umar",
       "journal": "Computer Physics Communications",
       "year": 2024,
@@ -109,6 +116,7 @@
     {
       "key": "Sharma_2023",
       "title": "Giant dipole resonance and its fine structures in 144-152Nd,152Sm studied within the linear response theory",
+      "titleHtml": "Giant dipole resonance and its fine structures in 144-152Nd,152Sm studied within the linear response theory",
       "author": "Abhishek, P Arumugam, and A K Rhine Kumar",
       "journal": "Physica Scripta",
       "year": 2023,
@@ -124,6 +132,7 @@
     {
       "key": "jnp",
       "title": "Iscovector Giant Dipole Resonance in $^{175}\\mathrm{Lu}$ within the Linear Response Theory",
+      "titleHtml": "Iscovector Giant Dipole Resonance in <span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msup><mrow></mrow><mn>175</mn></msup><mrow><mi mathvariant=\"normal\">L</mi><mi mathvariant=\"normal\">u</mi></mrow></mrow><annotation encoding=\"application/x-tex\">^{175}\\mathrm{Lu}</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.8141em;\"></span><span class=\"mord\"><span></span><span class=\"msupsub\"><span class=\"vlist-t\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.8141em;\"><span style=\"top:-3.063em;margin-right:0.05em;\"><span class=\"pstrut\" style=\"height:2.7em;\"></span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mtight\"><span class=\"mord mtight\">175</span></span></span></span></span></span></span></span></span><span class=\"mord\"><span class=\"mord mathrm\">Lu</span></span></span></span></span> within the Linear Response Theory",
       "author": "Abhishek",
       "journal": "J. Nucl. Phys. Mat. Sci. Rad. A.",
       "year": 2022,
@@ -141,6 +150,7 @@
     {
       "key": "Pascu_2026_EPJWC",
       "title": "New region of maximum octupole collectivity in the rare-earth nuclei: The case of Gd isotopes",
+      "titleHtml": "New region of maximum octupole collectivity in the rare-earth nuclei: The case of Gd isotopes",
       "author": "S. Pascu, E. Yüksel, Abhishek, P. Stevenson, G. H. Bhat, R. N. Mao, K. Nomura, C. Costache, Z. P. Li, N. Mărginean, C. Mihai, T. Naz, Zs. Podolyák, P. H. Regan, A. E. Turturică, R. Borcea, M. Boromiza, D. Bucurescu, S. Călinescu, C. Clisu, A. Coman, I. Dinescu, S. Doshi, D. Filipescu, N. M. Florea, A. Gandhi, I. Gheorghe, A. Ionescu, R. Lică, R. Mărginean, R. E. Mihai, A. Mitu, N. Nazir, A. Negret, C. R. Niță, E. B. O'Sullivan, C. Petrone, S. E. Poulton, J. A. Sheikh, H. K. Singh, L. Stan, S. Toma, G. Turturică, and S. Ujeniuc",
       "journal": "EPJ Web of Conferences",
       "year": 2026,
@@ -156,6 +166,7 @@
     {
       "key": "dae69-1",
       "title": "A Comparative Study of GDR in $^{237}\\mathrm{Np}$: Microscopic vs. Macroscopic Approaches",
+      "titleHtml": "A Comparative Study of GDR in <span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msup><mrow></mrow><mn>237</mn></msup><mrow><mi mathvariant=\"normal\">N</mi><mi mathvariant=\"normal\">p</mi></mrow></mrow><annotation encoding=\"application/x-tex\">^{237}\\mathrm{Np}</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:1.0085em;vertical-align:-0.1944em;\"></span><span class=\"mord\"><span></span><span class=\"msupsub\"><span class=\"vlist-t\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.8141em;\"><span style=\"top:-3.063em;margin-right:0.05em;\"><span class=\"pstrut\" style=\"height:2.7em;\"></span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mtight\"><span class=\"mord mtight\">237</span></span></span></span></span></span></span></span></span><span class=\"mord\"><span class=\"mord mathrm\">Np</span></span></span></span></span>: Microscopic vs. Macroscopic Approaches",
       "author": "Abhishek, Nabeel Salim, A. K. Rhine Kumar, and P. Arumugam",
       "journal": "Proceedings of the DAE Symposium on Nuclear Physics, 69th edition",
       "year": 2025,
@@ -171,6 +182,7 @@
     {
       "key": "dae69-2",
       "title": "Comparative Study of Fixed and Adaptive $\\mathrm{VQE}$ Ansätze for the Nuclear Shell Model",
+      "titleHtml": "Comparative Study of Fixed and Adaptive <span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi mathvariant=\"normal\">V</mi><mi mathvariant=\"normal\">Q</mi><mi mathvariant=\"normal\">E</mi></mrow><annotation encoding=\"application/x-tex\">\\mathrm{VQE}</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.8778em;vertical-align:-0.1944em;\"></span><span class=\"mord\"><span class=\"mord mathrm\">VQE</span></span></span></span></span> Ansätze for the Nuclear Shell Model",
       "author": "Bharti Bhoy and Abhishek",
       "journal": "Proceedings of the DAE Symposium on Nuclear Physics, 69th edition",
       "year": 2025,
@@ -186,6 +198,7 @@
     {
       "key": "paul",
       "title": "Isoscalar giant monopole resonance in $\\mathrm{Mo}$-100: $\\mathrm{TDHF}$ calculations and ground state deformation",
+      "titleHtml": "Isoscalar giant monopole resonance in <span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi mathvariant=\"normal\">M</mi><mi mathvariant=\"normal\">o</mi></mrow><annotation encoding=\"application/x-tex\">\\mathrm{Mo}</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.6833em;\"></span><span class=\"mord\"><span class=\"mord mathrm\">Mo</span></span></span></span></span>-100: <span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi mathvariant=\"normal\">T</mi><mi mathvariant=\"normal\">D</mi><mi mathvariant=\"normal\">H</mi><mi mathvariant=\"normal\">F</mi></mrow><annotation encoding=\"application/x-tex\">\\mathrm{TDHF}</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.6833em;\"></span><span class=\"mord\"><span class=\"mord mathrm\">TDHF</span></span></span></span></span> calculations and ground state deformation",
       "author": "P. D. Stevenson, Abhishek, and Y. Shi",
       "journal": "Proceedings of the 7th International Conference on Collective Motion in Nuclei under Extreme Conditions",
       "year": 2024,
@@ -201,6 +214,7 @@
     {
       "key": "10821143",
       "title": "Quantum Simulation of Nuclear Linear Response",
+      "titleHtml": "Quantum Simulation of Nuclear Linear Response",
       "author": "Nifeeya Singh, Abhishek, Pooja Siwach, and P. Arumugam",
       "journal": "2024 IEEE International Conference on Quantum Computing and Engineering (QCE)",
       "year": 2024,
@@ -216,6 +230,7 @@
     {
       "key": "dae67-1",
       "title": "Excitations in Qubit Space using Single-Particle Dipole Operator",
+      "titleHtml": "Excitations in Qubit Space using Single-Particle Dipole Operator",
       "author": "Nifeeya Singh, Abhishek, Pooja Siwach, Ashutosh Singh, and P. Arumugam",
       "journal": "Proceedings of the DAE Symposium on Nuclear Physics, 67th edition",
       "year": 2023,
@@ -231,6 +246,7 @@
     {
       "key": "dae66-1",
       "title": "Quantum adiabatic optimization for nuclear ground state",
+      "titleHtml": "Quantum adiabatic optimization for nuclear ground state",
       "author": "Aman Gupta, Nifeeya Singh, Ashutosh Singh, Abhishek, Pooja Siwach, and P Arumugam",
       "journal": "Proceedings of the DAE Symposium on Nuclear Physics, 66th edition",
       "year": 2022,
@@ -246,6 +262,7 @@
     {
       "key": "dae66-2",
       "title": "Quantum simulation through variational approach involving linear combination of unitary operators",
+      "titleHtml": "Quantum simulation through variational approach involving linear combination of unitary operators",
       "author": "Ashutosh Singh, Nifeeya Singh, Pooja Siwach, Abhishek, and P. Arumugam",
       "journal": "Proceedings of the DAE Symposium on Nuclear Physics, 66th edition",
       "year": 2022,
@@ -261,6 +278,7 @@
     {
       "key": "dae66-3",
       "title": "Linear response on a quantum computer",
+      "titleHtml": "Linear response on a quantum computer",
       "author": "Nifeeeya Singh, Abhishek, Pooja Siwach, Vidisha Aggarwal, and P. Arumugam",
       "journal": "Proceedings of the DAE Symposium on Nuclear Physics, 66th edition",
       "year": 2022,
@@ -276,6 +294,7 @@
     {
       "key": "dae66-4",
       "title": "Machine learning approaches for giant dipole resonance parameters",
+      "titleHtml": "Machine learning approaches for giant dipole resonance parameters",
       "author": "Manish Kumar Bairwa, Abhishek, and P. Arumugam",
       "journal": "Proceedings of the DAE Symposium on Nuclear Physics, 66th edition",
       "year": 2022,
@@ -291,6 +310,7 @@
     {
       "key": "dae65-1",
       "title": "A linear response theory for $\\mathrm{GDR}$",
+      "titleHtml": "A linear response theory for <span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi mathvariant=\"normal\">G</mi><mi mathvariant=\"normal\">D</mi><mi mathvariant=\"normal\">R</mi></mrow><annotation encoding=\"application/x-tex\">\\mathrm{GDR}</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.6833em;\"></span><span class=\"mord\"><span class=\"mord mathrm\">GDR</span></span></span></span></span>",
       "author": "Abhishek, P. Arumugam, and A. K. Rhine Kumar",
       "journal": "Proceedings of the DAE Symposium on Nuclear Physics, 65th edition",
       "year": 2021,
@@ -306,6 +326,7 @@
     {
       "key": "dae64",
       "title": "The hyperonic volume of $\\mathrm{MSP J0740+6620}$",
+      "titleHtml": "The hyperonic volume of <span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi mathvariant=\"normal\">M</mi><mi mathvariant=\"normal\">S</mi><mi mathvariant=\"normal\">P</mi><mi mathvariant=\"normal\">J</mi><mn>0740</mn><mo>+</mo><mn>6620</mn></mrow><annotation encoding=\"application/x-tex\">\\mathrm{MSP J0740+6620}</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.7667em;vertical-align:-0.0833em;\"></span><span class=\"mord\"><span class=\"mord mathrm\">MSPJ0740</span><span class=\"mspace\" style=\"margin-right:0.2222em;\"></span><span class=\"mbin\">+</span><span class=\"mspace\" style=\"margin-right:0.2222em;\"></span><span class=\"mord mathrm\">6620</span></span></span></span></span>",
       "author": "Jaikhomba Singha, Ankit Kumar, Abhishek, Swati Modi, and P. Arumugam",
       "journal": "Proceedings of the DAE Symposium on Nuclear Physics, 64th edition",
       "year": 2019,
@@ -323,6 +344,7 @@
     {
       "key": "abhishek2026qdmin",
       "title": "QDMin: Coherent Quantum Minimum Finding for Nuclear Deformation Landscapes",
+      "titleHtml": "QDMin: Coherent Quantum Minimum Finding for Nuclear Deformation Landscapes",
       "author": "Abhishek and P. Arumugam",
       "journal": "arXiv:2610.40320 [quant-ph]",
       "year": 2026,
@@ -338,6 +360,7 @@
     {
       "key": "abhishek2026graphstructurednumberconservingvariationalquantum",
       "title": "Graph-Structured Number-Conserving Variational Quantum Eigensolver for Fermionic Pairing Hamiltonians",
+      "titleHtml": "Graph-Structured Number-Conserving Variational Quantum Eigensolver for Fermionic Pairing Hamiltonians",
       "author": "Abhishek, Nabeel Salim, and P. Arumugam",
       "journal": "",
       "year": 2026,

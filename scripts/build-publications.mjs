@@ -1,5 +1,6 @@
 import fs from 'fs/promises'
 import path from 'path'
+import { renderTitleHtml } from './render-title.mjs'
 
 function cleanField(val) {
   if (!val) return '';
@@ -219,6 +220,7 @@ async function main() {
     const paper = {
       key: entry.key,
       title,
+      titleHtml: renderTitleHtml(title),
       author,
       journal,
       year,
@@ -262,6 +264,10 @@ async function main() {
   
   await fs.writeFile(path.join(outDir1, 'publications.json'), JSON.stringify(payload, null, 2), 'utf8');
   await fs.writeFile(path.join(outDir2, 'publications.json'), JSON.stringify(payload, null, 2), 'utf8');
+  // The home page shows only the total; a separate file keeps the full list out of its bundle.
+  const total = journalArticles.length + conferenceProceedings.length + preprints.length;
+  await fs.writeFile(path.join(outDir2, 'publication-count.json'), `${JSON.stringify({ total })}
+`, 'utf8');
 
   console.log(`[build-publications] Successfully compiled own-bib.bib!`);
   console.log(`- Journal articles: ${journalArticles.length}`);

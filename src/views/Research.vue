@@ -1,5 +1,6 @@
 <template>
   <div class="inner-page research-page">
+    <p class="visually-hidden" role="status">{{ citationAnnouncement }}</p>
     <section class="page-hero research-hero section-shell">
       <div class="page-hero-grid">
         <div class="research-hero-content">
@@ -21,13 +22,13 @@
           <strong>{{ featuredPaper.year }}</strong>
         </div>
         <div class="publication-spotlight-body">
-          <h2 v-html="renderTitle(featuredPaper.title)"></h2>
+          <h2 v-html="renderTitle(featuredPaper)"></h2>
           <PublicationAuthors :authors="featuredPaper.author" />
           <div class="publication-meta"><span>{{ featuredPaper.journal }}</span></div>
         </div>
         <div class="publication-spotlight-actions">
           <a :href="featuredPaper.url" target="_blank" rel="noopener noreferrer">Read paper <ArrowIcon /></a>
-          <button type="button" @click="copyCitation(featuredPaper)">{{ copiedCitationKey === featuredPaper.key ? 'Citation copied' : 'Copy citation' }}</button>
+          <button type="button" @click="copyCitation(featuredPaper)">{{ citationLabel(featuredPaper) }}</button>
         </div>
       </article>
       <ResearchResponseLab />
@@ -83,7 +84,7 @@
           <article v-for="(paper, index) in filteredPublicationList" :key="paper.key || index" class="publication-card">
             <span class="publication-year">{{ paper.year || 'Not dated' }}</span>
             <div class="publication-body">
-              <h3 v-html="renderTitle(paper.title)"></h3>
+              <h3 v-html="renderTitle(paper)"></h3>
               <PublicationAuthors :authors="paper.author" />
               <div class="publication-meta">
                 <span v-if="paper.journal">{{ paper.journal }}</span>
@@ -95,7 +96,7 @@
             <div class="publication-actions">
               <a v-if="paper.url" :href="paper.url" target="_blank" rel="noopener noreferrer">Read paper <ArrowIcon /></a>
               <button type="button" @click="copyCitation(paper)">
-                {{ copiedCitationKey === paper.key ? 'Copied' : 'Copy citation' }}
+                {{ citationLabel(paper) }}
               </button>
               <button
                 v-if="paper.abstract"
@@ -144,6 +145,7 @@
       <div class="domain-grid research-domain-grid">
         <article
           v-for="area in researchAreas"
+          :id="`area-${area.key}`"
           :key="area.title"
           class="domain-card research-reveal"
           :class="{
@@ -209,20 +211,21 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { useRoute } from 'vue-router'
 import 'katex/dist/katex.css'
 import ArrowIcon from '../components/ArrowIcon.vue'
 import ResearchResponseLab from '../components/ResearchResponseLab.vue'
 import PublicationAuthors from '../components/PublicationAuthors.vue'
 import publications from '../data/publications.json'
-import { renderMarkdownToSafeHtml } from '../lib/markdown'
 
 const activeTab = ref('journals')
 const activeDomain = ref('')
 const showAbstracts = ref({})
 const publicationQuery = ref('')
 const yearFilter = ref('all')
-const copiedCitationKey = ref('')
+const citationState = ref({ key: '', status: '' })
+const citationAnnouncement = ref('')
 
 let citationTimer
 
@@ -390,31 +393,55 @@ const copyCitation = async (paper) => {
   const doi = normalizeDoi(paper.doi)
   const citation = `${paper.author} (${paper.year || 'Not dated'}). ${paper.title}. ${publicationDetails}.${doi ? ` https://doi.org/${doi}` : ''}`
 
+  const copied = await writeToClipboard(citation)
+  if (!copied) {
+    // Clipboard blocked (older browser, insecure context): hand the text over to copy by hand.
+    window.prompt('Copy this citation:', citation)
+  }
+  citationState.value = { key: paper.key, status: copied ? 'copied' : 'manual' }
+  citationAnnouncement.value = copied ? 'Citation copied to the clipboard.' : 'Citation shown for copying.'
+  window.clearTimeout(citationTimer)
+  citationTimer = window.setTimeout(() => {
+    citationState.value = { key: '', status: '' }
+    citationAnnouncement.value = ''
+  }, 2400)
+}
+
+async function writeToClipboard(text) {
   try {
-    await navigator.clipboard.writeText(citation)
+    await navigator.clipboard.writeText(text)
+    return true
   } catch {
     const textarea = document.createElement('textarea')
-    textarea.value = citation
+    textarea.value = text
+    textarea.setAttribute('readonly', '')
     textarea.style.position = 'fixed'
     textarea.style.opacity = '0'
     document.body.appendChild(textarea)
     textarea.select()
-    document.execCommand('copy')
+    let copied = false
+    try { copied = document.execCommand('copy') } catch { copied = false }
     textarea.remove()
+    return copied
   }
-
-  copiedCitationKey.value = paper.key
-  window.clearTimeout(citationTimer)
-  citationTimer = window.setTimeout(() => {
-    copiedCitationKey.value = ''
-  }, 1800)
 }
 
-const renderTitle = (title) => {
-  if (!title) return ''
-  const html = renderMarkdownToSafeHtml(title).trim()
-  return html.startsWith('<p>') && html.endsWith('</p>') ? html.slice(3, -4) : html
-}
+const citationLabel = (paper) => (
+  citationState.value.key === paper.key && citationState.value.status === 'copied' ? 'Citation copied' : 'Copy citation'
+)
+
+// Titles arrive as HTML rendered by scripts/build-publications.mjs (escaped text plus KaTeX),
+// so the page needs KaTeX's stylesheet but none of its code.
+const escapeHtml = text => String(text || '').replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch])
+const renderTitle = (paper) => paper?.titleHtml || escapeHtml(paper?.title)
+
+// Arriving from a Home research row (/research#area-<key>) selects that area,
+// so its connected projects are highlighted as well as scrolled to.
+const route = useRoute()
+onMounted(() => {
+  const key = route.hash.replace(/^#area-/, '')
+  if (route.hash.startsWith('#area-') && researchAreas.some(area => area.key === key)) selectActiveDomain(key)
+})
 
 onBeforeUnmount(() => {
   window.clearTimeout(citationTimer)

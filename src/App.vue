@@ -2,7 +2,7 @@
 import { onBeforeUnmount, onMounted, watch } from 'vue'
 import Navbar from './components/Navbar.vue'
 import Footer from './components/Footer.vue'
-import { navigationIssue, navigationPending, prefetchRoute } from './router'
+import router, { navigationIssue, navigationPending, prefetchRoute, preloadPagesWhenIdle, supportsViewTransitions } from './router'
 
 function prefetchFromLink(event) {
   const link = event.target.closest?.('a[href^="/"]')
@@ -27,6 +27,7 @@ onMounted(() => {
   document.documentElement.style.colorScheme = theme
 
   intentEvents.forEach(type => document.addEventListener(type, prefetchFromLink, { passive: true }))
+  router.isReady().then(() => preloadPagesWhenIdle(router.currentRoute.value.path))
 })
 </script>
 
@@ -40,7 +41,9 @@ onMounted(() => {
         <a :href="navigationIssue.href">Open page again</a>
       </div>
       <router-view v-slot="{ Component, route }">
-        <transition name="page" mode="out-in">
+        <!-- Browsers with View Transitions cross-fade pages from the router; others use this fade. -->
+        <component v-if="supportsViewTransitions" :is="Component" :key="route.path" />
+        <transition v-else name="page" mode="out-in">
           <component :is="Component" :key="route.path" />
         </transition>
       </router-view>
@@ -57,6 +60,10 @@ onMounted(() => {
 .route-progress.is-active span { animation: route-progress-creep 8s cubic-bezier(.08,.82,.17,1) forwards; }
 @keyframes route-progress-creep { from { transform: scaleX(.08); } to { transform: scaleX(.85); } }
 :global(html.is-navigating), :global(html.is-navigating a) { cursor: progress; }
+:global(::view-transition-old(root)), :global(::view-transition-new(root)) { animation-duration: 220ms; animation-timing-function: cubic-bezier(.2,.75,.25,1); }
+:global(.site-header) { view-transition-name: site-header; }
+:global(main h1:focus) { outline: none; }
+:global(main h1:focus-visible) { outline: 2px solid var(--accent); outline-offset: 6px; }
 .navigation-notice { position: sticky; top: 80px; z-index: 10; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding: 20px 32px; color: var(--ink); background: var(--surface); border-bottom: 1px solid var(--line-strong); }
 .navigation-notice p { margin: 0; }
 .navigation-notice a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }

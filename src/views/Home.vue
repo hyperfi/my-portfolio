@@ -48,7 +48,7 @@
             <h3>{{ area.title }}</h3>
           </div>
           <p>{{ area.description }}</p>
-          <router-link to="/research" :aria-label="`Read about ${area.title}`"><ArrowIcon direction="right" /></router-link>
+          <router-link :to="`/research#area-${area.area}`" :aria-label="`Read about ${area.title}`"><ArrowIcon direction="right" /></router-link>
         </article>
       </div>
     </section>
@@ -57,7 +57,7 @@
       <div class="section-shell">
         <div class="section-heading section-heading-light">
           <div>
-            <h2>Theory you can<br>interact with.</h2>
+            <h2>Interactive tools</h2>
           </div>
           <p>Browser-based scientific tools for exploring nuclear, quantum, and atmospheric systems.</p>
         </div>
@@ -93,27 +93,25 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
 import ArrowIcon from '../components/ArrowIcon.vue'
 import ParticleCollisionField from '../components/ParticleCollisionField.vue'
-import publications from '../data/publications.json'
+import { total as publicationTotal } from '../data/publication-count.json'
 
-const publicationCount = computed(() => (
-  (publications.journal_articles?.length || 0)
-  + (publications.preprints?.length || 0)
-  + (publications.conference_proceedings?.length || 0)
-))
+const publicationCount = publicationTotal
 
 const focusAreas = [
   {
+    area: 'quantum',
     title: 'Algorithms for nuclear dynamics',
     description: 'Designing quantum circuits to calculate nuclear linear-response observables.'
   },
   {
+    area: 'resonance',
     title: 'Collective motion in deformed nuclei',
     description: 'Resolving giant resonances and fine structure with linear-response models, triaxial potentials, and wavelet analysis.'
   },
   {
+    area: 'dynamics',
     title: 'Many-body simulation',
     description: 'Extending tools such as Sky3D to connect three-dimensional time evolution with experimental strength functions.'
   }

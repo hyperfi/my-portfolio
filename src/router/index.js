@@ -84,11 +84,14 @@ if (supportsViewTransitions) {
   router.beforeResolve((to, from) => {
     if (to.path === from.path || !from.matched.length) return
     return new Promise(resolve => {
-      document.startViewTransition(() => new Promise(done => {
+      const transition = document.startViewTransition(() => new Promise(done => {
         finishViewTransition = done
         setTimeout(done, 1500) // never hold the page frozen if the swap stalls
         resolve()
       }))
+      // A quick second navigation skips this one; that is expected, not an error.
+      transition.ready.catch(() => {})
+      transition.finished.catch(() => {})
     })
   })
 }

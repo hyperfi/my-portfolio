@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite",
     "images:optimize": "node scripts/optimize-images.mjs",
+    "wavefunction:encode": "node scripts/encode-wavefunction.mjs",
+    "fog:make": "node scripts/make-fog.mjs",
     "test": "node --test scripts/*.test.mjs",
     "build": "node scripts/build-publications.mjs && vite build && node scripts/build-page-metadata.mjs && node scripts/build-sites-worker.mjs",
     "preview": "vite preview"

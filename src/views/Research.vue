@@ -157,13 +157,14 @@
           @click="selectActiveDomain(area.key)"
           @keydown.enter.prevent="selectActiveDomain(area.key)"
           @keydown.space.prevent="selectActiveDomain(area.key)"
+          @mouseenter="onCardHover(area.key)"
+          @focus="onCardFocus($event, area.key)"
         >
           <div class="domain-card-top">
             <span>{{ area.signal }}</span>
+            <span class="domain-ket" :title="areaStates[area.key].caption">{{ areaStates[area.key].ket }}</span>
           </div>
-          <div class="domain-visual" :class="`domain-visual--${area.visual}`" aria-hidden="true">
-            <span></span><span></span><span></span><span></span>
-          </div>
+          <GlassState class="domain-glass" :state="areaStates[area.key].key" :turns="glassTurns[area.key]" />
           <h3>{{ area.title }}</h3>
           <p>{{ area.description }}</p>
           <div class="domain-methods" aria-label="Methods">
@@ -211,13 +212,15 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import 'katex/dist/katex.css'
 import ArrowIcon from '../components/ArrowIcon.vue'
+import GlassState from '../components/GlassState.vue'
 import ResearchResponseLab from '../components/ResearchResponseLab.vue'
 import PublicationAuthors from '../components/PublicationAuthors.vue'
 import publications from '../data/publications.json'
+import { areaStates } from '../data/quantumStates'
 
 const activeTab = ref('journals')
 const activeDomain = ref('')
@@ -246,7 +249,6 @@ const flowStages = [
 const researchAreas = [
   {
     key: 'quantum',
-    visual: 'response',
     signal: 'Response',
     title: 'Quantum linear response',
     description: 'Quantum algorithms for nuclear response using Jordan–Wigner mapping, time-dependent state preparation, SWAP tests, and resource-aware circuit design.',
@@ -254,7 +256,6 @@ const researchAreas = [
   },
   {
     key: 'resonance',
-    visual: 'resonance',
     signal: 'Excitation',
     title: 'Giant resonances in deformed nuclei',
     description: 'Microscopic linear-response theory with triaxial Woods–Saxon potentials, wavelet analysis, and systematic comparison with experimental structure.',
@@ -262,7 +263,6 @@ const researchAreas = [
   },
   {
     key: 'dynamics',
-    visual: 'density',
     signal: 'Evolution',
     title: 'TDHF and Sky3D',
     description: 'Three-dimensional time-dependent Hartree–Fock methods, external multipole boosts, and benchmarked strength-function calculations.',
@@ -270,7 +270,6 @@ const researchAreas = [
   },
   {
     key: 'structure',
-    visual: 'levels',
     signal: 'Structure',
     title: 'RPA and density functionals',
     description: 'Random Phase Approximation and Skyrme energy-density functionals for collective nuclear structure and dynamics.',
@@ -278,7 +277,6 @@ const researchAreas = [
   },
   {
     key: 'hybrid',
-    visual: 'hybrid',
     signal: 'Computation',
     title: 'Hybrid quantum–classical methods',
     description: 'Connecting quantum subroutines with established microscopic models to improve the reach and precision of many-body calculations.',
@@ -372,7 +370,21 @@ const handleTabKey = (event, key) => {
   document.getElementById(`tab-${tabs[next].key}`)?.focus()
 }
 
+// Each area's glass state turns a quarter when its card is chosen, hovered with a mouse,
+// or reached with the keyboard. On phones a tap selects the card, so the tap turns it.
+const glassTurns = reactive(Object.fromEntries(Object.keys(areaStates).map((key) => [key, 0])))
+const turnGlass = (key) => {
+  if (key in glassTurns) glassTurns[key] += 1
+}
+const onCardHover = (key) => {
+  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) turnGlass(key)
+}
+const onCardFocus = (event, key) => {
+  if (event.target.matches(':focus-visible')) turnGlass(key)
+}
+
 const selectActiveDomain = (key) => {
+  if (activeDomain.value !== key) turnGlass(key)
   activeDomain.value = key
 }
 

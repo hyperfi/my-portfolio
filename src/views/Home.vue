@@ -31,35 +31,62 @@
       </div>
     </section>
 
-    <section class="section-shell focus-section">
-      <div class="section-heading">
-        <div>
-          <h2>Research</h2>
-        </div>
-        <p>
-          I work on collective nuclear motion, linear response, and quantum algorithms for
-          many-body systems. The record so far: {{ publicationCount }} publications and preprints.
-        </p>
-      </div>
+    <QuantumChapter />
+    <QuantumField />
 
-      <div class="focus-list">
-        <article v-for="area in focusAreas" :key="area.title" class="focus-item">
-          <div>
-            <h3>{{ area.title }}</h3>
+    <section class="focus-section quantum-research" aria-labelledby="research-title">
+      <div class="section-shell quantum-research-grid">
+        <div class="quantum-research-visual" aria-hidden="true">
+          <div class="quantum-research-sticky">
+            <div class="quantum-slot quantum-research-slot" data-quantum-slot="research-0 research-1 research-2"></div>
           </div>
-          <p>{{ area.description }}</p>
-          <router-link :to="`/research#area-${area.area}`" :aria-label="`Read about ${area.title}`"><ArrowIcon direction="right" /></router-link>
-        </article>
+        </div>
+
+        <div class="quantum-research-content">
+          <div class="quantum-research-heading">
+            <h2 id="research-title">Research</h2>
+            <p>
+              I work on collective nuclear motion, linear response, and quantum algorithms for
+              many-body systems. The record so far: {{ publicationCount }} publications and preprints.
+            </p>
+          </div>
+
+          <div class="focus-list">
+            <article
+              v-for="(area, index) in focusAreas"
+              :key="area.title"
+              class="focus-item"
+              :data-quantum-zone="`research-${index}`"
+              :data-quantum-state="area.state.key"
+            >
+              <div class="quantum-slot quantum-inline-slot" :data-quantum-slot="`research-${index}`" aria-hidden="true">
+                <img class="quantum-still" :src="`/media/wavefunction/${area.state.key}/mobile/000.avif`" alt="" width="400" height="400" loading="lazy" decoding="async" />
+              </div>
+              <p class="focus-state"><span class="focus-ket">{{ area.state.ket }}</span> {{ area.state.caption }}</p>
+              <h3>{{ area.title }}</h3>
+              <p class="focus-description">{{ area.description }}</p>
+              <router-link :to="`/research#area-${area.area}`" class="focus-link">
+                Read about this work <ArrowIcon direction="right" />
+              </router-link>
+            </article>
+          </div>
+        </div>
       </div>
     </section>
 
-    <section class="lab-section">
+    <section class="lab-section" data-quantum-zone="tools" data-quantum-state="main">
       <div class="section-shell">
-        <div class="section-heading section-heading-light">
+        <div class="section-heading section-heading-light lab-heading">
           <div>
             <h2>Interactive tools</h2>
+            <p>
+              The states above are frozen in glass. These browser-based tools put the parameters in your hands,
+              across nuclear, quantum, and atmospheric systems.
+            </p>
           </div>
-          <p>Browser-based scientific tools for exploring nuclear, quantum, and atmospheric systems.</p>
+          <div class="quantum-slot lab-slot" data-quantum-slot="tools" aria-hidden="true">
+            <img class="quantum-still" src="/media/wavefunction/main/mobile/000.avif" alt="" width="600" height="600" loading="lazy" decoding="async" />
+          </div>
         </div>
 
         <div class="simulation-grid">
@@ -95,23 +122,29 @@
 <script setup>
 import ArrowIcon from '../components/ArrowIcon.vue'
 import ParticleCollisionField from '../components/ParticleCollisionField.vue'
+import QuantumChapter from '../components/QuantumChapter.vue'
+import QuantumField from '../components/QuantumField.vue'
 import { total as publicationTotal } from '../data/publication-count.json'
+import { areaStates } from '../data/quantumStates'
 
 const publicationCount = publicationTotal
 
 const focusAreas = [
   {
     area: 'quantum',
+    state: areaStates.quantum,
     title: 'Algorithms for nuclear dynamics',
     description: 'Designing quantum circuits to calculate nuclear linear-response observables.'
   },
   {
     area: 'resonance',
+    state: areaStates.resonance,
     title: 'Collective motion in deformed nuclei',
     description: 'Resolving giant resonances and fine structure with linear-response models, triaxial potentials, and wavelet analysis.'
   },
   {
     area: 'dynamics',
+    state: areaStates.dynamics,
     title: 'Many-body simulation',
     description: 'Extending tools such as Sky3D to connect three-dimensional time evolution with experimental strength functions.'
   }

@@ -2,6 +2,7 @@
 import { onBeforeUnmount, onMounted, watch } from 'vue'
 import Navbar from './components/Navbar.vue'
 import Footer from './components/Footer.vue'
+import SiteAtmosphere from './components/SiteAtmosphere.vue'
 import router, { navigationIssue, navigationPending, prefetchRoute, preloadPagesWhenIdle, supportsViewTransitions } from './router'
 
 function prefetchFromLink(event) {
@@ -32,6 +33,7 @@ onMounted(() => {
 </script>
 
 <template>
+  <SiteAtmosphere />
   <div class="site-shell">
     <div class="route-progress" :class="{ 'is-active': navigationPending }" aria-hidden="true"><span></span></div>
     <Navbar />

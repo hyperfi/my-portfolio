@@ -21,11 +21,17 @@ let height = 0
 let pixelRatio = 1
 let lastTime = 0
 
-const palette = [
-  { fill: 'rgba(121, 139, 255, .15)', stroke: 'rgba(139, 154, 255, .7)' },
-  { fill: 'rgba(121, 139, 255, .2)', stroke: 'rgba(139, 154, 255, .9)' },
-  { fill: 'rgba(237, 240, 255, .11)', stroke: 'rgba(218, 223, 255, .6)' }
-]
+// Colours come from the theme (--particle and --particle-soft in style.css), and are re-read when it changes.
+const palette = [{}, {}, {}]
+const readPalette = () => {
+  const style = getComputedStyle(document.documentElement)
+  const main = style.getPropertyValue('--particle').trim() || '139, 154, 255'
+  const soft = style.getPropertyValue('--particle-soft').trim() || '218, 223, 255'
+  Object.assign(palette[0], { fill: `rgba(${main}, .15)`, stroke: `rgba(${main}, .7)` })
+  Object.assign(palette[1], { fill: `rgba(${main}, .2)`, stroke: `rgba(${main}, .9)` })
+  Object.assign(palette[2], { fill: `rgba(${soft}, .11)`, stroke: `rgba(${soft}, .6)` })
+}
+let themeObserver
 
 const seededRandom = (() => {
   let seed = 8247
@@ -246,6 +252,9 @@ const handlePointerLeave = () => {
 onMounted(() => {
   if (!canvas.value || !container.value) return
   context = canvas.value.getContext('2d')
+  readPalette()
+  themeObserver = new MutationObserver(() => { readPalette(); draw() })
+  themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
   resizeObserver = new ResizeObserver(resize)
   resizeObserver.observe(container.value)
   window.addEventListener('pointermove', handlePointerMove, { passive: true })
@@ -258,6 +267,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
   stopAnimation?.()
   resizeObserver?.disconnect()
+  themeObserver?.disconnect()
   window.removeEventListener('pointermove', handlePointerMove)
   window.removeEventListener('pointerleave', handlePointerLeave)
 })

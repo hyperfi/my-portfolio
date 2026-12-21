@@ -90,7 +90,7 @@ function navigateTabs(event, index) {
 .practice-guide__index button svg { flex: 0 0 24px; width: 24px; height: 24px; opacity: 0; transform: translateX(-4px); transition: opacity 180ms ease, transform 180ms ease; }
 .practice-guide__index button[aria-selected='true'] svg { opacity: 1; transform: none; color: var(--accent); }
 .practice-guide svg { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-.practice-guide__stage { min-width: 0; border-left: 1px solid var(--line); background: var(--surface); }
+.practice-guide__stage { min-width: 0; border-left: 1px solid var(--line); background: var(--glass); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); box-shadow: inset 0 1px 0 var(--glass-edge); }
 .practice-guide__panel { min-height: 568px; }
 .practice-guide__copy { padding: 8px 40px 40px; }
 .practice-guide__copy h3 { margin: 0 0 16px; max-width: 22ch; font-family: 'Newsreader', Georgia, serif; font-size: clamp(2rem, 3vw, 2.8rem); font-weight: 450; line-height: 1.12; letter-spacing: -.025em; text-wrap: balance; }

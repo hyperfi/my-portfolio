@@ -78,6 +78,45 @@
       </div>
     </section>
 
+    <section id="quantum-volume" class="section-shell inner-section" aria-labelledby="addon-title">
+      <div class="inner-section-header">
+        <h2>Blender add-on</h2>
+      </div>
+      <div class="addon-feature">
+        <div class="addon-stage" role="img" :aria-label="`Five harmonic-oscillator states rendered with Quantum Volume: ${addonStates.map((state) => state.ket).join(', ')}`">
+          <ul class="addon-states">
+            <li
+              v-for="state in addonStates"
+              :key="state.key"
+              class="addon-state"
+              @pointerenter="onStateHover($event, state.key)"
+              @click="turnState(state.key)"
+            >
+              <GlassState class="addon-glass" :state="state.key" :turns="stateTurns[state.key]" />
+              <span class="addon-ket">{{ state.ket }}</span>
+            </li>
+          </ul>
+          <p class="addon-hint addon-hint--mouse">Hover over a state to turn it.</p>
+          <p class="addon-hint addon-hint--touch">Tap a state to turn it.</p>
+        </div>
+        <div class="addon-body">
+          <h3 id="addon-title">Quantum Volume</h3>
+          <p>
+            A Blender add-on that builds three-dimensional harmonic-oscillator wavefunctions from the quantum
+            numbers n, l and m. Each state can be drawn as a density cloud, a cloud of particles or a glass
+            surface. It is all Geometry Nodes, so every setting stays editable and can be animated. The glass
+            on this site was rendered with it.
+          </p>
+          <div class="app-facts" aria-label="Quantum Volume details">
+            <span v-for="fact in addonFacts" :key="fact">{{ fact }}</span>
+          </div>
+          <a :href="addonUrl" target="_blank" rel="noopener noreferrer" class="app-store-link">
+            View on Gumroad <ArrowIcon />
+          </a>
+        </div>
+      </div>
+    </section>
+
     <section class="section-shell inner-section">
       <div class="inner-section-header">
         <h2>Elsewhere</h2>
@@ -120,8 +159,24 @@
 </template>
 
 <script setup>
+import { reactive } from 'vue'
 import ArrowIcon from '../components/ArrowIcon.vue'
 import CreativePractice from '../components/CreativePractice.vue'
+import GlassState from '../components/GlassState.vue'
+import { areaStates } from '../data/quantumStates'
+
+const addonUrl = 'https://hyperfine3d.gumroad.com/l/quantum-volume'
+const addonFacts = ['Blender 5.x', 'Geometry Nodes', 'Glass and volume materials', 'GPL v3']
+// The research-area states, ordered by n, then l, then m.
+const addonStates = Object.values(areaStates).slice().sort((a, b) => a.ket.localeCompare(b.ket))
+// Each state turns a quarter on mouse hover, or on a click or tap.
+const stateTurns = reactive(Object.fromEntries(addonStates.map((state) => [state.key, 0])))
+const turnState = (key) => {
+  stateTurns[key] += 1
+}
+const onStateHover = (event, key) => {
+  if (event.pointerType === 'mouse') turnState(key)
+}
 
 const creativeWork = [
   { title: 'Wave packets in motion', caption: 'An interactive teaching tool for scattering and tunnelling.', image: '/images/demos/tdse-1d.png', alt: 'My TDSE simulator displaying the evolution of a quantum wave packet', url: 'https://hyperfi.github.io/Time-Dependent-Schrodinger-Equation-1D/' },

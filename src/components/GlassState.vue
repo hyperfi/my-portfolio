@@ -7,11 +7,11 @@
 
 <script setup>
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { nearestLoaded, progressiveOrder } from '../lib/frameSequence'
+import { nearestLoaded } from '../lib/frameSequence'
 import { stateFrameUrl } from '../data/quantumStates'
 
 // A small glass state that rests on a still and turns a quarter each time `turns` increases
-// (hover, focus or a tap on its card). Frames load on the first turn, never before.
+// (hover, focus or a tap on its card). Fetch only the arc the visitor requested.
 const props = defineProps({
   state: { type: String, required: true },
   turns: { type: Number, default: 0 }
@@ -20,7 +20,7 @@ const props = defineProps({
 const COUNT = 48
 const QUARTER = COUNT / 4
 const SIZE = 320
-const DURATION = 760
+const DURATION = 480
 const CONCURRENCY = 4
 
 const canvas = ref(null)
@@ -32,11 +32,12 @@ let position = 0
 let drawnIndex = -1
 let target = 0
 let animation = null
-let loading = false
+let nextFrame = 0
+let workers = 0
 let disposed = false
 let motionQuery
 
-const easeOut = (t) => 1 - (1 - t) ** 3
+const ease = (t) => t * t * (3 - 2 * t)
 
 const draw = () => {
   const index = nearestLoaded(Math.round(position) % COUNT, (candidate) => Boolean(frames[candidate]), COUNT)
@@ -55,23 +56,20 @@ const loadFrame = (index) => new Promise((resolve) => {
     .then(() => {
       if (disposed) return
       frames[index] = image
-      if (!animation) draw()
+      if (!animation && !motionQuery.matches) draw()
     })
     .catch(() => {})
     .finally(resolve)
 })
 
-// The quarter about to play first, then the rest of the turn coarse-to-fine.
+// A second interaction can extend the current turn while the first frames decode.
 const loadFrames = async () => {
-  if (loading) return
-  loading = true
-  const start = Math.round(position)
-  const next = Array.from({ length: QUARTER + 1 }, (_, step) => (start + step) % COUNT)
-  const queue = [...next, ...progressiveOrder(COUNT).filter((index) => !next.includes(index))]
-  const worker = async () => {
-    while (queue.length && !disposed) await loadFrame(queue.shift())
+  workers++
+  while (nextFrame <= target && !disposed && !motionQuery.matches) {
+    const index = nextFrame++ % COUNT
+    if (!frames[index]) await loadFrame(index)
   }
-  await Promise.all(Array.from({ length: CONCURRENCY }, worker))
+  workers--
 }
 
 const animateTo = () => {
@@ -79,8 +77,8 @@ const animateTo = () => {
   const from = position
   const started = performance.now()
   const step = (now) => {
-    const t = Math.min(1, (now - started) / DURATION)
-    position = from + (target - from) * easeOut(t)
+    const t = Math.min(1, Math.max(0, (now - started) / DURATION))
+    position = from + (target - from) * ease(t)
     draw()
     if (t < 1 && !disposed) animation.id = requestAnimationFrame(step)
     else animation = null
@@ -91,17 +89,28 @@ const animateTo = () => {
 watch(() => props.turns, (next, previous) => {
   if (disposed || motionQuery?.matches || next <= previous) return
   target += QUARTER * (next - previous)
-  loadFrames()
+  while (workers < CONCURRENCY && nextFrame <= target) loadFrames()
   animateTo()
 })
+
+const onMotionChange = () => {
+  if (!motionQuery.matches) return
+  if (animation) cancelAnimationFrame(animation.id)
+  animation = null
+  position = target = nextFrame = 0
+  drawnIndex = -1
+  live.value = false
+}
 
 onMounted(() => {
   context = canvas.value.getContext('2d')
   motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
+  motionQuery.addEventListener('change', onMotionChange)
 })
 
 onBeforeUnmount(() => {
   disposed = true
+  motionQuery?.removeEventListener('change', onMotionChange)
   if (animation) cancelAnimationFrame(animation.id)
 })
 </script>

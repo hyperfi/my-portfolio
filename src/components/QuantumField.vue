@@ -6,7 +6,8 @@
 
 <script setup>
 import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
-import { nearestLoaded, progressiveOrder } from '../lib/frameSequence'
+import { frameForScroll, nearestLoaded, progressiveOrder } from '../lib/frameSequence'
+import { stateFrameUrl } from '../data/quantumStates'
 import { blendSlots, collapse, resolveJourney, runQuantumFrameHooks } from '../lib/quantumJourney'
 
 // Pre-rendered Cycles glass, one full turn per state (see scripts/blender/).
@@ -19,6 +20,7 @@ const STATES = {
 const TURNS_PER_VIEWPORT = 0.5
 const BLEND = 0.22 // of the viewport height, either side of a zone boundary
 const CONCURRENCY = 4
+const emit = defineEmits(['interactive', 'state'])
 
 const enabled = ref(false)
 const field = ref(null)
@@ -32,7 +34,8 @@ let stores = {}
 let drawn = ''
 let activeZone = null
 let frameRequest = null
-let idleHandle = null
+const idleHandles = new Set()
+let offsetTurns = 0
 let disposed = false
 let lite = false
 let motionQuery
@@ -40,12 +43,16 @@ let layoutQuery
 let nearObserver
 let generation = 0 // bumped when the frame set changes, so late loads from the old set are dropped
 
-const frameUrl = (state, index) => `/media/wavefunction/${state}/${device}/${String(index).padStart(3, '0')}.avif`
+function rotate(delta) {
+  offsetTurns = (offsetTurns + delta) % 1
+  requestUpdate()
+}
+defineExpose({ rotate })
 
 const storeFor = (state) => {
   if (!stores[state]) {
     const { count } = STATES[state][device]
-    stores[state] = { count, frames: new Array(count), started: false }
+    stores[state] = { count, frames: new Array(count), started: false, loaded: 0 }
   }
   return stores[state]
 }
@@ -55,11 +62,14 @@ const loadFrame = (state, index) => new Promise((resolve) => {
   const image = new Image()
   image.decoding = 'async'
   image.fetchPriority = 'low'
-  image.src = frameUrl(state, index)
+  image.src = stateFrameUrl(state, device, index)
   image.decode()
     .then(() => {
       if (disposed || set !== generation) return
-      storeFor(state).frames[index] = image
+      const store = storeFor(state)
+      store.frames[index] = image
+      store.loaded++
+      if (state === 'main' && store.loaded === 2) emit('interactive', true)
       requestUpdate()
     })
     .catch(() => {})
@@ -67,8 +77,25 @@ const loadFrame = (state, index) => new Promise((resolve) => {
 })
 
 const whenIdle = (callback) => {
-  if ('requestIdleCallback' in window) idleHandle = window.requestIdleCallback(callback, { timeout: 2500 })
-  else idleHandle = window.setTimeout(callback, 300)
+  const run = () => {
+    idleHandles.delete(handle)
+    callback()
+  }
+  const handle = 'requestIdleCallback' in window
+    ? window.requestIdleCallback(run, { timeout: 2500 })
+    : window.setTimeout(run, 300)
+  idleHandles.add(handle)
+}
+
+const resetFrames = () => {
+  generation++
+  stores = {}
+  idleHandles.forEach((handle) => {
+    if ('cancelIdleCallback' in window) window.cancelIdleCallback(handle)
+    else window.clearTimeout(handle)
+  })
+  idleHandles.clear()
+  emit('interactive', false)
 }
 
 // A state's first frame when its section comes near; the rest of the turn when the browser is idle.
@@ -80,7 +107,6 @@ const startLoading = async (state) => {
   await loadFrame(state, 0)
   if (disposed || lite || set !== generation) return
   whenIdle(async () => {
-    idleHandle = null
     const queue = progressiveOrder(store.count).filter((index) => !store.frames[index])
     const worker = async () => {
       while (queue.length && !disposed && set === generation) await loadFrame(state, queue.shift())
@@ -98,17 +124,17 @@ const collectAnchors = () => {
     .map((zone) => {
       const id = zone.dataset.quantumZone
       const slot = [...document.querySelectorAll(`[data-quantum-slot~="${id}"]`)].find(isRendered)
-      return slot ? { id, zone, slot, state: zone.dataset.quantumState } : null
+      return slot ? { id, zone, slot, state: zone.dataset.quantumState, image: slot.querySelector('img') } : null
     })
     .filter(Boolean)
   nearObserver?.disconnect()
   nearObserver = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
-      if (!entry.isIntersecting) return
+      if (!enabled.value || !entry.isIntersecting) return
       const anchor = anchors.find((candidate) => candidate.zone === entry.target)
       if (anchor) startLoading(anchor.state)
     })
-  }, { rootMargin: '150% 0px' })
+  }, { rootMargin: '65% 0px' })
   anchors.forEach((anchor) => nearObserver.observe(anchor.zone))
 }
 
@@ -122,6 +148,23 @@ const setActiveZone = (zone) => {
   activeZone?.classList.remove('is-quantum-active')
   zone?.classList.add('is-quantum-active')
   activeZone = zone
+  if (zone?.dataset.quantumZone.startsWith('research-')) emit('state', zone.dataset.quantumState)
+}
+
+const currentFrame = (state, viewport, offset = 0) => {
+  const store = storeFor(state)
+  const target = frameForScroll(window.scrollY, viewport, store.count, TURNS_PER_VIEWPORT, offset)
+  const index = nearestLoaded(target, (candidate) => Boolean(store.frames[candidate]), store.count)
+  return store.frames[index]
+}
+
+// Stacked layouts can show two states at once. Turn each in its own slot so
+// the model never crosses a paragraph or leaves a gap ahead of the next one.
+const updateInline = (anchor, viewport) => {
+  const rect = anchor.slot.getBoundingClientRect()
+  if (rect.bottom <= 0 || rect.top >= viewport) return
+  const frame = currentFrame(anchor.state, viewport)
+  if (frame && frame.src !== anchor.image.src) anchor.image.src = frame.src
 }
 
 const update = () => {
@@ -130,7 +173,9 @@ const update = () => {
   runQuantumFrameHooks()
 
   const viewport = window.innerHeight
-  const zones = anchors.map((anchor) => anchor.zone.getBoundingClientRect())
+  const mobile = device === 'mobile'
+  if (mobile) anchors.slice(1).forEach((anchor) => updateInline(anchor, viewport))
+  const zones = (mobile ? anchors.slice(0, 1) : anchors).map((anchor) => anchor.zone.getBoundingClientRect())
   const journey = resolveJourney(zones, viewport * 0.5, viewport * BLEND)
   const from = anchors[journey.from]
   const to = anchors[journey.to]
@@ -152,23 +197,19 @@ const update = () => {
   if (!onScreen || opacity <= 0.001) return
   field.value.style.transform = `translate3d(${(place.x - size / 2).toFixed(1)}px, ${(place.y - size / 2).toFixed(1)}px, 0) scale(${(size / base).toFixed(4)})`
 
-  const store = storeFor(current.state)
-  const target = Math.floor(Math.max(0, window.scrollY) / viewport * TURNS_PER_VIEWPORT * store.count) % store.count
-  const index = nearestLoaded(target, (candidate) => Boolean(store.frames[candidate]), store.count)
-  const key = `${current.state}:${index}`
-  if (index < 0 || key === drawn) return
+  const frame = currentFrame(current.state, viewport, current.id === 'chapter' ? offsetTurns : 0)
+  if (!frame) {
+    field.value.style.opacity = '0'
+    return
+  }
+  if (frame.src === drawn) return
   context.clearRect(0, 0, base, base)
-  context.drawImage(store.frames[index], 0, 0, base, base)
-  drawn = key
+  context.drawImage(frame, 0, 0, base, base)
+  drawn = frame.src
 }
 
 function requestUpdate() {
   if (frameRequest === null && !disposed && enabled.value) frameRequest = requestAnimationFrame(update)
-}
-
-const onResize = () => {
-  collectAnchors()
-  requestUpdate()
 }
 
 // Phones and desktops use different frame sets; pick by the current width.
@@ -191,8 +232,7 @@ const onLayoutChange = () => {
   const previous = device
   useDevice()
   if (device === previous) return
-  generation += 1
-  stores = {}
+  resetFrames()
   if (!enabled.value || !canvas.value) return
   sizeCanvas()
   collectAnchors()
@@ -201,24 +241,24 @@ const onLayoutChange = () => {
 
 const start = async () => {
   enabled.value = true
-  document.documentElement.classList.add('quantum-journey-on')
   await nextTick()
-  if (disposed || !canvas.value) return
+  if (disposed || !enabled.value || !canvas.value) return
   sizeCanvas()
   collectAnchors()
   window.addEventListener('scroll', requestUpdate, { passive: true })
-  window.addEventListener('resize', onResize, { passive: true })
+  window.addEventListener('resize', requestUpdate, { passive: true })
   requestUpdate()
 }
 
 const stop = () => {
   enabled.value = false
-  document.documentElement.classList.remove('quantum-journey-on')
+  nearObserver?.disconnect()
+  resetFrames()
   if (frameRequest !== null) cancelAnimationFrame(frameRequest)
   frameRequest = null
   setActiveZone(null)
   window.removeEventListener('scroll', requestUpdate)
-  window.removeEventListener('resize', onResize)
+  window.removeEventListener('resize', requestUpdate)
 }
 
 // Reduced motion: no travelling object; each section shows a still (see .quantum-still).
@@ -230,7 +270,7 @@ onMounted(() => {
   useDevice()
   const connection = navigator.connection
   lite = Boolean(connection?.saveData || /(^|-)2g$/.test(connection?.effectiveType || ''))
-  motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
+  motionQuery = window.matchMedia('(prefers-reduced-motion: reduce), (max-height: 599px)')
   motionQuery.addEventListener('change', onMotionChange)
   if (!motionQuery.matches) start()
 })
@@ -238,11 +278,6 @@ onMounted(() => {
 onBeforeUnmount(() => {
   disposed = true
   stop()
-  if (idleHandle !== null) {
-    if ('cancelIdleCallback' in window) window.cancelIdleCallback(idleHandle)
-    else window.clearTimeout(idleHandle)
-  }
-  nearObserver?.disconnect()
   motionQuery?.removeEventListener('change', onMotionChange)
   layoutQuery?.removeEventListener('change', onLayoutChange)
 })

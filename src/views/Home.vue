@@ -31,24 +31,27 @@
       </div>
     </section>
 
-    <QuantumChapter />
-    <QuantumField />
+    <QuantumChapter :interactive="canRotate" @rotate="field?.rotate($event)" />
+    <QuantumField ref="field" @interactive="canRotate = $event" @state="currentState = $event" />
 
     <section class="focus-section quantum-research" aria-labelledby="research-title">
       <div class="section-shell quantum-research-grid">
-        <div class="quantum-research-visual" aria-hidden="true">
-          <div class="quantum-research-sticky">
+        <div class="quantum-research-visual">
+          <figure class="quantum-research-sticky">
             <div class="quantum-slot quantum-research-slot" data-quantum-slot="research-0 research-1 research-2"></div>
-          </div>
+            <figcaption class="focus-state">
+              <span class="focus-ket">{{ figureState.ket }}</span> {{ figureState.caption }}
+            </figcaption>
+          </figure>
         </div>
 
         <div class="quantum-research-content">
           <div class="quantum-research-heading">
             <h2 id="research-title">Research</h2>
-            <p>
-              I work on collective nuclear motion, linear response, and quantum algorithms for
-              many-body systems. The record so far: {{ publicationCount }} publications and preprints.
-            </p>
+            <p>I study collective motion in nuclei using linear response, many-body simulations and quantum algorithms.</p>
+            <router-link to="/research#publications" class="text-link">
+              {{ publicationCount }} publications and preprints <ArrowIcon direction="right" />
+            </router-link>
           </div>
 
           <div class="focus-list">
@@ -59,14 +62,16 @@
               :data-quantum-zone="`research-${index}`"
               :data-quantum-state="area.state.key"
             >
-              <div class="quantum-slot quantum-inline-slot" :data-quantum-slot="`research-${index}`" aria-hidden="true">
-                <img class="quantum-still" :src="`/media/wavefunction/${area.state.key}/mobile/000.avif`" alt="" width="400" height="400" loading="lazy" decoding="async" />
-              </div>
-              <p class="focus-state"><span class="focus-ket">{{ area.state.ket }}</span> {{ area.state.caption }}</p>
+              <figure class="focus-figure">
+                <div class="quantum-slot quantum-inline-slot" :data-quantum-slot="`research-${index}`">
+                  <img class="quantum-still" :src="`/media/wavefunction/${area.state.key}/mobile/000.avif`" alt="" width="400" height="400" loading="lazy" decoding="async" />
+                </div>
+                <figcaption class="focus-state"><span class="focus-ket">{{ area.state.ket }}</span> {{ area.state.caption }}</figcaption>
+              </figure>
               <h3>{{ area.title }}</h3>
               <p class="focus-description">{{ area.description }}</p>
               <router-link :to="`/research#area-${area.area}`" class="focus-link">
-                Read about this work <ArrowIcon direction="right" />
+                {{ area.link }} <ArrowIcon direction="right" />
               </router-link>
             </article>
           </div>
@@ -120,6 +125,7 @@
 </template>
 
 <script setup>
+import { computed, ref } from 'vue'
 import ArrowIcon from '../components/ArrowIcon.vue'
 import ParticleCollisionField from '../components/ParticleCollisionField.vue'
 import QuantumChapter from '../components/QuantumChapter.vue'
@@ -127,28 +133,36 @@ import QuantumField from '../components/QuantumField.vue'
 import { total as publicationTotal } from '../data/publication-count.json'
 import { areaStates } from '../data/quantumStates'
 
+const field = ref(null)
+const canRotate = ref(false)
 const publicationCount = publicationTotal
 
 const focusAreas = [
   {
     area: 'quantum',
     state: areaStates.quantum,
+    link: 'Explore quantum response',
     title: 'Algorithms for nuclear dynamics',
     description: 'Designing quantum circuits to calculate nuclear linear-response observables.'
   },
   {
     area: 'resonance',
     state: areaStates.resonance,
+    link: 'Explore giant resonances',
     title: 'Collective motion in deformed nuclei',
     description: 'Resolving giant resonances and fine structure with linear-response models, triaxial potentials, and wavelet analysis.'
   },
   {
     area: 'dynamics',
     state: areaStates.dynamics,
+    link: 'Explore TDHF and Sky3D',
     title: 'Many-body simulation',
     description: 'Extending tools such as Sky3D to connect three-dimensional time evolution with experimental strength functions.'
   }
 ]
+
+const currentState = ref()
+const figureState = computed(() => focusAreas.find(area => area.state.key === currentState.value)?.state ?? focusAreas[0].state)
 
 const simulations = [
   {

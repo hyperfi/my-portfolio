@@ -21,6 +21,13 @@ test('scroll position maps to a wrapped frame index', () => {
   assert.equal(frameForScroll(100, 0, 96, 1), 0)
 })
 
+test('drag rotation wraps in either direction and stays relative to scroll', () => {
+  assert.equal(frameForScroll(0, 800, 96, .5, -.125), 84)
+  assert.equal(frameForScroll(0, 800, 48, .5, -2.125), 42)
+  assert.equal(frameForScroll(400, 800, 96, .5, .875), 12)
+  assert.equal(frameForScroll(400, 800, 96, .5, -.25), 0)
+})
+
 test('nearest loaded frame searches around the loop', () => {
   const loaded = new Set([0, 8, 90])
   const has = (index) => loaded.has(index)

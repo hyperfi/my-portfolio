@@ -21,15 +21,65 @@ let height = 0
 let pixelRatio = 1
 let lastTime = 0
 
-// Colours come from the theme (--particle and --particle-soft in style.css), and are re-read when it changes.
-const palette = [{}, {}, {}]
+// Distance from the pane controls the spread of transmitted light. Cache the
+// softened sprites so moving the particles never needs a full-frame blur.
+const layers = Array.from({ length: 6 }, (_, i) => ({
+  depth: i / 5, sprites: []
+}))
+const beadRadius = 46
+const blurBead = (source, color, depth) => {
+  const spread = 5 + 28 * depth ** 1.5
+  const pad = Math.ceil(3 * spread)
+  const sprite = document.createElement('canvas')
+  sprite.width = sprite.height = source.width + pad * 2
+  const ctx = sprite.getContext('2d')
+  if ('filter' in ctx) {
+    ctx.filter = `blur(${spread}px)`
+    ctx.drawImage(source, pad, pad)
+  } else {
+    // Older canvas implementations can still soften the edge over a wider
+    // radius for distant particles, with a corresponding loss of contrast.
+    const center = sprite.width / 2
+    const glow = ctx.createRadialGradient(center, center, 0, center, center, center)
+    glow.addColorStop(0, `rgba(${color},${.6 - .28 * depth})`)
+    glow.addColorStop(.7 * beadRadius / center, `rgba(${color},${.72 - .47 * depth})`)
+    glow.addColorStop(1, `rgba(${color},0)`)
+    ctx.fillStyle = glow
+    ctx.fillRect(0, 0, sprite.width, sprite.height)
+  }
+  return sprite
+}
+
+const glassBead = (color, density) => {
+  const sprite = document.createElement('canvas')
+  sprite.width = sprite.height = 96
+  const ctx = sprite.getContext('2d')
+  const body = ctx.createRadialGradient(55, 60, 2, 48, 48, beadRadius)
+  body.addColorStop(0, 'rgba(232,249,255,.68)')
+  body.addColorStop(.32, `rgba(${color},.12)`)
+  body.addColorStop(.78, `rgba(${color},${density})`)
+  body.addColorStop(.93, `rgba(${color},.78)`)
+  body.addColorStop(1, 'rgba(230,245,255,.88)')
+  ctx.beginPath()
+  ctx.arc(48, 48, beadRadius, 0, 2 * Math.PI)
+  ctx.fillStyle = body
+  ctx.fill()
+  const light = ctx.createRadialGradient(31, 21, 1, 31, 21, 25)
+  light.addColorStop(0, 'white')
+  light.addColorStop(1, 'rgba(255,255,255,0)')
+  ctx.fillStyle = light
+  ctx.fill()
+  return sprite
+}
 const readPalette = () => {
   const style = getComputedStyle(document.documentElement)
   const main = style.getPropertyValue('--particle').trim() || '139, 154, 255'
   const soft = style.getPropertyValue('--particle-soft').trim() || '218, 223, 255'
-  Object.assign(palette[0], { fill: `rgba(${main}, .15)`, stroke: `rgba(${main}, .7)` })
-  Object.assign(palette[1], { fill: `rgba(${main}, .2)`, stroke: `rgba(${main}, .9)` })
-  Object.assign(palette[2], { fill: `rgba(${soft}, .11)`, stroke: `rgba(${soft}, .6)` })
+  const colors = [main, soft]
+  const tints = [glassBead(main, .78), glassBead(soft, .55)]
+  layers.forEach(layer => {
+    layer.sprites = tints.map((sprite, i) => blurBead(sprite, colors[i], layer.depth))
+  })
 }
 let themeObserver
 
@@ -42,8 +92,10 @@ const seededRandom = (() => {
 })()
 
 const createParticle = (index) => {
-  const radius = 6 + seededRandom() * 9
-  const speed = 26 + seededRandom() * 30
+  const layer = layers[index % layers.length]
+  const perspective = 1 - .38 * layer.depth
+  const radius = (7 + seededRandom() * 14) * perspective
+  const speed = (14 + seededRandom() * 20) * perspective
   const angle = seededRandom() * Math.PI * 2
 
   return {
@@ -54,13 +106,14 @@ const createParticle = (index) => {
     radius,
     mass: radius * radius,
     impact: 0,
-    color: palette[index % palette.length]
+    layer,
+    tint: seededRandom() < .33 ? 1 : 0
   }
 }
 
 const resetParticles = () => {
   particles.length = 0
-  const count = 36
+  const count = Math.min(58, Math.max(22, Math.round(width * height / 21000)))
 
   for (let index = 0; index < count; index += 1) {
     const particle = createParticle(index)
@@ -78,6 +131,7 @@ const resetParticles = () => {
     particles.push(particle)
   }
 
+  particles.sort((a, b) => b.layer.depth - a.layer.depth)
   const totalMass = particles.reduce((sum, particle) => sum + particle.mass, 0)
   const momentum = particles.reduce((sum, particle) => ({
     x: sum.x + particle.vx * particle.mass,
@@ -112,6 +166,7 @@ const resize = () => {
 }
 
 const resolveCollision = (a, b) => {
+  if (Math.abs(a.layer.depth - b.layer.depth) > .21) return
   const dx = b.x - a.x
   const dy = b.y - a.y
   const minimumDistance = a.radius + b.radius
@@ -152,7 +207,7 @@ const update = (deltaTime) => {
       const dy = particle.y - pointer.y
       const distanceSquared = dx * dx + dy * dy
       if (distanceSquared < 11000 && distanceSquared > 4) {
-        const force = (1 - Math.sqrt(distanceSquared) / 105) * 22 * deltaTime
+        const force = (1 - Math.sqrt(distanceSquared) / 105) * 22 * deltaTime * (1 - .75 * particle.layer.depth)
         particle.vx += (dx / Math.sqrt(distanceSquared)) * force
         particle.vy += (dy / Math.sqrt(distanceSquared)) * force
       }
@@ -192,35 +247,14 @@ const draw = () => {
   if (!context) return
   context.clearRect(0, 0, width, height)
 
-  particles.forEach((particle) => {
-    context.beginPath()
-    context.moveTo(particle.x, particle.y)
-    context.lineTo(particle.x - particle.vx * .28, particle.y - particle.vy * .28)
-    context.strokeStyle = particle.color.fill
-    context.lineWidth = 1
-    context.stroke()
-
-    if (particle.impact > 0) {
-      context.beginPath()
-      context.arc(particle.x, particle.y, particle.radius + (1 - particle.impact) * 18, 0, Math.PI * 2)
-      context.strokeStyle = particle.color.fill
-      context.lineWidth = 1
-      context.stroke()
-    }
-
-    context.beginPath()
-    context.arc(particle.x, particle.y, particle.radius, 0, Math.PI * 2)
-    context.fillStyle = particle.color.fill
-    context.fill()
-    context.strokeStyle = particle.color.stroke
-    context.lineWidth = 1.25
-    context.stroke()
-
-    context.beginPath()
-    context.arc(particle.x, particle.y, 1.5, 0, Math.PI * 2)
-    context.fillStyle = particle.color.stroke
-    context.fill()
+  particles.forEach(({ x, y, radius, layer, tint, impact }) => {
+    const sprite = layer.sprites[tint]
+    const size = sprite.width * radius / beadRadius
+    // The collision flash is diffused by the same glass as the particle.
+    context.globalAlpha = (.72 - .24 * layer.depth) * (1 + .32 * impact)
+    context.drawImage(sprite, x - size / 2, y - size / 2, size, size)
   })
+  context.globalAlpha = 1
 }
 
 const animate = (time) => {

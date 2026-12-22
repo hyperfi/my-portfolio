@@ -36,7 +36,8 @@ export function blendSlots(a, b, t) {
 // A state change reads as a collapse: the object shrinks toward a point, swaps state at the
 // midpoint, and re-forms. Returns the size multiplier and which side's state to show.
 export function collapse(t) {
-  const dip = Math.sin(Math.PI * Math.min(1, Math.max(0, t)))
+  // Keep the lobes readable for most of the trip and shorten the small midpoint.
+  const dip = Math.sin(Math.PI * Math.min(1, Math.max(0, t))) ** 3
   return { scale: 1 - 0.9 * dip, opacity: 1 - 0.45 * dip, useTarget: t >= 0.5 }
 }
 

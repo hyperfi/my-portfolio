@@ -31,5 +31,7 @@ test('a state change collapses toward a point and swaps at the midpoint', () => 
   const middle = collapse(0.5)
   assert.ok(Math.abs(middle.scale - 0.1) < 1e-9)
   assert.equal(middle.useTarget, true)
+  assert.ok(collapse(0.25).scale > .65)
+  assert.ok(Math.abs(collapse(0.25).scale - collapse(0.75).scale) < 1e-9)
   assert.ok(collapse(1).scale > 0.999)
 })

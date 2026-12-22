@@ -18,10 +18,10 @@ export function progressiveOrder(count, firstStep = 8) {
 }
 
 // Scroll distance (in viewport heights) maps to a wrapped frame index.
-export function frameForScroll(scrollY, viewportHeight, count, turnsPerViewport) {
+export function frameForScroll(scrollY, viewportHeight, count, turnsPerViewport, offsetTurns = 0) {
   if (!count || viewportHeight <= 0) return 0
-  const turns = Math.max(0, scrollY) / viewportHeight * turnsPerViewport
-  return Math.floor(turns * count) % count
+  const turns = Math.max(0, scrollY) / viewportHeight * turnsPerViewport + offsetTurns
+  return ((Math.floor(turns * count) % count) + count) % count
 }
 
 // Closest frame that has finished loading, searching both directions around the loop.

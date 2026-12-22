@@ -43,11 +43,8 @@ onMounted(() => {
         <a :href="navigationIssue.href">Open page again</a>
       </div>
       <router-view v-slot="{ Component, route }">
-        <!-- Browsers with View Transitions cross-fade pages from the router; others use this fade. -->
-        <component v-if="supportsViewTransitions" :is="Component" :key="route.path" />
-        <transition v-else name="page" mode="out-in">
-          <component :is="Component" :key="route.path" />
-        </transition>
+        <!-- Mount immediately so hash targets exist when the router scrolls and moves focus. -->
+        <component :is="Component" :key="route.path" :class="{ 'page-fade-in': !supportsViewTransitions }" />
       </router-view>
     </main>
     <Footer />
@@ -55,6 +52,10 @@ onMounted(() => {
 </template>
 
 <style scoped>
+@media (prefers-reduced-motion: no-preference) {
+  .page-fade-in { animation: fade-in 180ms ease; }
+  @keyframes fade-in { from { opacity: 0; } }
+}
 /* Thin bar under the top edge while a page is loading: creeps towards 85%, then completes and fades. */
 .route-progress { position: fixed; inset: 0 0 auto; z-index: 120; height: 2px; pointer-events: none; opacity: 0; transition: opacity 260ms ease 160ms; }
 .route-progress span { display: block; height: 100%; background: var(--accent); transform: scaleX(1); transform-origin: left; transition: transform 200ms ease; }

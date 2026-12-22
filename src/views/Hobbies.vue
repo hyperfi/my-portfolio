@@ -83,21 +83,23 @@
         <h2>Blender add-on</h2>
       </div>
       <div class="addon-feature">
-        <div class="addon-stage" role="img" :aria-label="`Five harmonic-oscillator states rendered with Quantum Volume: ${addonStates.map((state) => state.ket).join(', ')}`">
+        <div class="addon-stage" role="group" aria-label="Five harmonic-oscillator states rendered with Quantum Volume">
           <ul class="addon-states">
-            <li
-              v-for="state in addonStates"
-              :key="state.key"
-              class="addon-state"
-              @pointerenter="onStateHover($event, state.key)"
-              @click="turnState(state.key)"
-            >
-              <GlassState class="addon-glass" :state="state.key" :turns="stateTurns[state.key]" />
-              <span class="addon-ket">{{ state.ket }}</span>
+            <li v-for="state in addonStates" :key="state.key" class="addon-state">
+              <button
+                type="button"
+                :aria-label="`Rotate state ${state.ket}`"
+                :disabled="reducedMotion"
+                @pointerenter="onStateHover($event, state.key)"
+                @click="turnState(state.key)"
+              >
+                <GlassState class="addon-glass" :state="state.key" :turns="stateTurns[state.key]" />
+                <span class="addon-ket">{{ state.ket }}</span>
+              </button>
             </li>
           </ul>
-          <p class="addon-hint addon-hint--mouse">Hover over a state to turn it.</p>
-          <p class="addon-hint addon-hint--touch">Tap a state to turn it.</p>
+          <p v-if="!reducedMotion" class="addon-hint addon-hint--mouse">Hover over a state or press Enter to turn it.</p>
+          <p v-if="!reducedMotion" class="addon-hint addon-hint--touch">Tap a state to turn it.</p>
         </div>
         <div class="addon-body">
           <h3 id="addon-title">Quantum Volume</h3>
@@ -159,7 +161,7 @@
 </template>
 
 <script setup>
-import { reactive } from 'vue'
+import { onBeforeUnmount, reactive, ref } from 'vue'
 import ArrowIcon from '../components/ArrowIcon.vue'
 import CreativePractice from '../components/CreativePractice.vue'
 import GlassState from '../components/GlassState.vue'
@@ -170,6 +172,11 @@ const addonFacts = ['Blender 5.x', 'Geometry Nodes', 'Glass and volume materials
 // The research-area states, ordered by n, then l, then m.
 const addonStates = Object.values(areaStates).slice().sort((a, b) => a.ket.localeCompare(b.ket))
 // Each state turns a quarter on mouse hover, or on a click or tap.
+const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
+const reducedMotion = ref(motionQuery.matches)
+const updateMotion = () => { reducedMotion.value = motionQuery.matches }
+motionQuery.addEventListener('change', updateMotion)
+onBeforeUnmount(() => motionQuery.removeEventListener('change', updateMotion))
 const stateTurns = reactive(Object.fromEntries(addonStates.map((state) => [state.key, 0])))
 const turnState = (key) => {
   stateTurns[key] += 1

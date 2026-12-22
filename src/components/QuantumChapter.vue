@@ -8,12 +8,24 @@
   >
     <div class="quantum-stage">
       <div ref="glow" class="quantum-glow" aria-hidden="true"></div>
-      <div ref="slot" class="quantum-object quantum-slot" data-quantum-slot="chapter" aria-hidden="true">
+      <div ref="slot" class="quantum-object quantum-slot" data-quantum-slot="chapter">
         <img class="quantum-still" src="/media/wavefunction/main/desktop/000.avif" alt="" width="800" height="800" loading="lazy" decoding="async" />
+        <button
+          v-if="interactive"
+          type="button"
+          class="quantum-rotate"
+          aria-label="Rotate the glass wavefunction. Drag, click or use the left and right arrow keys."
+          @pointerdown="beginDrag"
+          @pointermove="moveDrag"
+          @lostpointercapture="drag = null"
+          @click="turn"
+          @keydown.left.prevent="emit('rotate', -1 / 24)"
+          @keydown.right.prevent="emit('rotate', 1 / 24)"
+        ></button>
       </div>
 
       <div ref="intro" class="quantum-beat quantum-beat--intro">
-        <p class="quantum-kicker">Rendered with Quantum Volume, my Blender add-on</p>
+        <p class="quantum-kicker">Rendered with Quantum Volume, my Blender add-on<span v-if="interactive" class="quantum-hint">Drag to rotate</span></p>
         <h2 id="quantum-chapter-title">Probability, made visible.</h2>
       </div>
 
@@ -54,6 +66,29 @@ import { onQuantumFrame } from '../lib/quantumJourney'
 
 const nilssonUrl = 'https://hyperfi.github.io/Nilsson-Model-Interactive/'
 const addonUrl = 'https://hyperfine3d.gumroad.com/l/quantum-volume'
+defineProps({ interactive: Boolean })
+const emit = defineEmits(['rotate'])
+
+let drag = null
+let dragged = false
+const beginDrag = (event) => {
+  if (!event.isPrimary || event.button !== 0) return
+  const button = event.currentTarget
+  button.setPointerCapture(event.pointerId)
+  drag = { id: event.pointerId, x: event.clientX, width: button.getBoundingClientRect().width }
+  dragged = false
+}
+const moveDrag = (event) => {
+  if (drag?.id !== event.pointerId) return
+  const dx = event.clientX - drag.x
+  if (!dragged && Math.abs(dx) < 4) return
+  dragged = true
+  drag.x = event.clientX
+  emit('rotate', dx / (drag.width * 1.5))
+}
+const turn = (event) => {
+  if (!dragged || event.detail === 0) emit('rotate', 1 / 12)
+}
 
 // Choreography over the pinned stretch (0 = stage pinned, 1 = about to unpin). The glass itself is
 // drawn by QuantumField, which follows this section's slot; here we only move the slot and the text.
@@ -62,8 +97,7 @@ const BEATS = [
   { el: 'beatState', start: 0.3, end: 0.5 },
   { el: 'beatNuclei', start: 0.62, end: 0.82 }
 ]
-const SHIFT_X = [[0, 0], [0.2, 0], [0.3, 0.22], [0.5, 0.22], [0.62, -0.22], [0.82, -0.22], [0.94, 0]]
-const LIFT_Y = [[0, -0.06], [0.2, -0.06], [0.3, 0], [1, 0]]
+const SHIFT_X = [[0, 0], [0.2, 0], [0.28, 1], [0.53, 1], [0.59, -1], [0.85, -1], [0.96, 0]]
 const EXIT_SCALE = [[0, 1], [0.84, 1], [1, 0.84]]
 const SIDE_GAP = 24 // px kept clear between the glass and a side beat's text
 
@@ -84,64 +118,58 @@ const motionAllowed = () => !motionQuery.matches
 const update = () => {
   if (!root.value || !motionAllowed()) return
   const rect = root.value.getBoundingClientRect()
-  const viewport = window.innerHeight
+  const viewport = slot.value.parentElement.offsetHeight
   if (rect.bottom < -viewport || rect.top > viewport * 2) return
 
   const entry = clamp01((viewport - rect.top) / viewport)
   const pinned = clamp01(-rect.top / Math.max(rect.height - viewport, 1))
   const visibilities = BEATS.map((beat) => (beat.start < 0
     ? clamp01((entry - 0.55) / 0.35) * fadeWindow(pinned, 0, beat.end, 0.06)
-    : fadeWindow(pinned, beat.start, beat.end, 0.06)))
+    : fadeWindow(pinned, beat.start, beat.end, 0.04)))
 
   // Phones stack text under the glass. While a beat shows, shrink the glass to the space above it,
   // keeping its top edge fixed, so short screens never put the object over the words.
   const mobile = layoutQuery.matches
+  const size = slot.value.offsetHeight
+  const top = slot.value.offsetTop
   let fit = 1
+  let x = 0
   let fitShift = 0
   if (mobile) {
-    const size = slot.value.offsetHeight
-    const top = slot.value.offsetTop
-    const shrink = BEATS.reduce((most, beat, index) => {
-      const room = beatRefs[beat.el].value.offsetTop - 16 - top
-      return Math.max(most, visibilities[index] * Math.max(0, size - room))
-    }, 0)
-    fit = Math.max(0.45, (size - shrink) / size)
+    // Interpolate between the available spaces, so the model never grows through a fading caption.
+    const room = (beat) => clamp01((beat.value.offsetTop - 16 - top) / size)
+    const stateFit = room(beatState)
+    const nucleiFit = room(beatNuclei)
+    fit = interpolateKeyframes([[0, 1], [.21, 1], [.26, stateFit], [.54, stateFit], [.59, nucleiFit], [.86, nucleiFit], [.96, 1]], pinned)
     fitShift = (size * fit - size) / 2
-  }
-
-  // Narrow desktops: the glass is sized by the screen's height, so it can be wider than the space
-  // beside a side beat. While that beat shows, shrink the glass and centre it in the space left.
-  const width = root.value.clientWidth
-  let x = mobile ? 0 : interpolateKeyframes(SHIFT_X, pinned) * width
-  if (!mobile) {
-    const size = slot.value.offsetWidth
-    BEATS.forEach((beat, index) => {
-      const visibility = visibilities[index]
-      if (beat.start < 0 || visibility <= 0) return
-      const text = beatRefs[beat.el].value
-      const textOnLeft = text.offsetLeft + text.offsetWidth / 2 < width / 2
-      const room = textOnLeft ? width - (text.offsetLeft + text.offsetWidth) - 2 * SIDE_GAP : text.offsetLeft - 2 * SIDE_GAP
-      if (room >= size) return
-      const roomCentre = textOnLeft ? width - SIDE_GAP - room / 2 : SIDE_GAP + room / 2
-      fit = Math.min(fit, 1 - visibility * (1 - Math.max(0.5, room / size)))
-      x += visibility * (roomCentre - width / 2 - x)
-    })
+  } else {
+    // Frame the opening between the fixed header and the measured title, then use
+    // the free column beside the copy. Both side captions have the same width.
+    const introSpace = intro.value.offsetTop - 96 - 12
+    const sideSpace = beatNuclei.value.offsetLeft - 2 * SIDE_GAP
+    const sideFit = clamp01(sideSpace / size)
+    const introWeight = interpolateKeyframes([[0, 1], [.2, 1], [.28, 0]], pinned)
+    fit = sideFit + (clamp01(introSpace / size) - sideFit) * introWeight
+    fitShift = (96 + introSpace / 2 - viewport / 2) * introWeight
+    const shift = (root.value.clientWidth - sideSpace) / 2 - SIDE_GAP
+    x = interpolateKeyframes(SHIFT_X, pinned) * shift
   }
 
   const rise = clamp01((entry - 0.1) / 0.75)
-  const y = (1 - rise) * viewport * 0.16 + (mobile ? fitShift : interpolateKeyframes(LIFT_Y, pinned) * viewport)
+  const y = (1 - rise) * viewport * 0.16 + fitShift
   const scale = (0.62 + 0.38 * rise) * interpolateKeyframes(EXIT_SCALE, pinned) * fit
   const transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`
   slot.value.style.transform = `${transform} scale(${scale.toFixed(4)})`
   slot.value.style.opacity = rise.toFixed(3)
-  glow.value.style.transform = `${transform} scale(${fit.toFixed(4)})`
+  glow.value.style.transform = slot.value.style.transform
   glow.value.style.opacity = rise.toFixed(3)
 
   BEATS.forEach((beat, index) => {
     const element = beatRefs[beat.el].value
     const visibility = visibilities[index]
     element.style.opacity = visibility.toFixed(3)
-    element.style.transform = `translate3d(0, ${((1 - visibility) * 28).toFixed(1)}px, 0)`
+    const lift = mobile ? 14 : 24
+    element.style.transform = `translate3d(0, ${((1 - visibility) * lift).toFixed(1)}px, 0)`
     element.style.pointerEvents = visibility > 0.5 ? 'auto' : 'none'
   })
 }
@@ -149,6 +177,12 @@ const update = () => {
 // Keyboard users tabbing to the link scroll the page to the beat that holds it.
 const onFocusIn = (event) => {
   if (!motionAllowed()) return
+  if (slot.value.contains(event.target)) {
+    if (event.target.matches(':focus-visible')) {
+      window.scrollTo({ top: window.scrollY + root.value.getBoundingClientRect().top, behavior: 'instant' })
+    }
+    return
+  }
   const beat = BEATS.find((candidate) => beatRefs[candidate.el].value?.contains(event.target))
   if (!beat || beat.start < 0) return
   const rect = root.value.getBoundingClientRect()
@@ -158,7 +192,7 @@ const onFocusIn = (event) => {
 
 onMounted(() => {
   layoutQuery = window.matchMedia('(max-width: 860px)')
-  motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
+  motionQuery = window.matchMedia('(prefers-reduced-motion: reduce), (max-height: 599px)')
   removeHook = onQuantumFrame(update)
   root.value.addEventListener('focusin', onFocusIn)
 })

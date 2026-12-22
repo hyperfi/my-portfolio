@@ -11,7 +11,10 @@
                 I combine microscopic many-body theory, time-dependent simulation, and quantum information
                 science to study collective nuclear dynamics.
               </p>
-              <a href="#publications" class="text-link publication-jump">Browse publications <ArrowIcon direction="down" /></a>
+              <div class="research-jumps">
+                <a href="#publications" class="text-link publication-jump">Browse publications <ArrowIcon direction="down" /></a>
+                <a href="#research-areas" class="text-link publication-jump">Research areas <ArrowIcon direction="down" /></a>
+              </div>
             </div>
           </div>
         </div>
@@ -120,67 +123,60 @@
       </div>
     </section>
 
-    <section class="section-shell inner-section research-domain-section">
-      <div class="inner-section-header research-reveal">
-        <h2>Research areas</h2>
+    <section class="section-shell inner-section research-domain-section" aria-labelledby="areas-heading">
+      <div id="research-areas" class="inner-section-header research-reveal">
+        <h2 id="areas-heading">Research areas</h2>
+        <button type="button" class="domain-reset" :disabled="!activeDomain" @click="clearActiveDomain">Show all areas</button>
       </div>
 
-      <div class="research-flow research-reveal" aria-label="Research workflow">
-        <span class="research-flow-label">Research flow</span>
-        <div class="research-flow-track">
-          <button
-            v-for="stage in flowStages"
-            :key="stage.key"
-            type="button"
-            :class="{ active: activeDomain === stage.key }"
-            :aria-pressed="activeDomain === stage.key"
-            @click="selectActiveDomain(stage.key)"
-          >
-            {{ stage.label }}
-          </button>
-        </div>
-        <button type="button" class="domain-reset" :disabled="!activeDomain" @click="clearActiveDomain">Show all domains</button>
-      </div>
-
-      <div class="domain-grid research-domain-grid">
-        <article
+      <div class="domain-grid" role="group" aria-label="Select a research area">
+        <button
           v-for="area in researchAreas"
           :id="`area-${area.key}`"
-          :key="area.title"
-          class="domain-card research-reveal"
-          :class="{
-            'is-active': activeDomain === area.key
-          }"
-          role="button"
+          :key="area.key"
+          type="button"
+          class="domain-card"
           tabindex="0"
+          :class="{ 'is-active': activeDomain === area.key }"
+          :aria-label="`${area.signal}, ${area.title}`"
           :aria-pressed="activeDomain === area.key"
+          aria-controls="area-details"
           @click="selectActiveDomain(area.key)"
-          @keydown.enter.prevent="selectActiveDomain(area.key)"
-          @keydown.space.prevent="selectActiveDomain(area.key)"
           @mouseenter="onCardHover(area.key)"
           @focus="onCardFocus($event, area.key)"
         >
-          <div class="domain-card-top">
-            <span>{{ area.signal }}</span>
-            <span class="domain-ket" :title="areaStates[area.key].caption">{{ areaStates[area.key].ket }}</span>
-          </div>
           <GlassState class="domain-glass" :state="areaStates[area.key].key" :turns="glassTurns[area.key]" />
-          <h3>{{ area.title }}</h3>
-          <p>{{ area.description }}</p>
-          <div class="domain-methods" aria-label="Methods">
-            <span v-for="method in area.methods" :key="method">{{ method }}</span>
+          <span class="domain-signal">{{ area.signal }}</span>
+          <span class="domain-ket" :title="areaStates[area.key].caption">{{ areaStates[area.key].ket }}</span>
+        </button>
+      </div>
+      <div id="area-details" :class="{ 'is-overview': !activeDomain }" aria-live="polite">
+        <article v-for="area in visibleAreas" :key="area.key" class="area-detail">
+          <div>
+            <p class="area-identity"><span class="focus-ket">{{ areaStates[area.key].ket }}</span>{{ area.signal }}</p>
+            <h3>{{ area.title }}</h3>
+            <p>{{ area.description }}</p>
+            <ul class="domain-methods" aria-label="Methods">
+              <li v-for="method in area.methods" :key="method">{{ method }}</li>
+            </ul>
+          </div>
+          <div class="area-projects">
+            <h4>Related projects</h4>
+            <a v-for="project in projectsFor(area.key)" :key="project.id" :href="`#${project.id}`">
+              {{ project.title }} <ArrowIcon direction="down" />
+            </a>
           </div>
         </article>
       </div>
     </section>
 
-    <section class="section-shell inner-section">
+    <section class="section-shell inner-section current-projects">
       <div class="inner-section-header research-reveal">
         <h2>Current projects</h2>
       </div>
 
       <div class="project-context research-reveal" aria-live="polite">
-        <span>{{ activeDomain ? 'Connected programme' : 'Research connections' }}</span>
+        <span>Research areas</span>
         <p>{{ activeDomainDescription }}</p>
         <button v-if="activeDomain" type="button" @click="clearActiveDomain">Show all</button>
       </div>
@@ -188,6 +184,7 @@
       <div class="project-list">
         <article
           v-for="(project, index) in currentProjects"
+          :id="project.id"
           :key="project.title"
           class="project-row research-reveal"
           :class="{
@@ -223,7 +220,7 @@ import publications from '../data/publications.json'
 import { areaStates } from '../data/quantumStates'
 
 const activeTab = ref('journals')
-const activeDomain = ref('')
+const activeDomain = ref('quantum')
 const showAbstracts = ref({})
 const publicationQuery = ref('')
 const yearFilter = ref('all')
@@ -236,14 +233,6 @@ const tabs = [
   { key: 'journals', label: 'Journals' },
   { key: 'preprints', label: 'Preprints' },
   { key: 'conferences', label: 'Conferences' }
-]
-
-const flowStages = [
-  { key: 'structure', label: 'Structure' },
-  { key: 'resonance', label: 'Excitation' },
-  { key: 'dynamics', label: 'Evolution' },
-  { key: 'quantum', label: 'Response' },
-  { key: 'hybrid', label: 'Computation' }
 ]
 
 const researchAreas = [
@@ -286,6 +275,7 @@ const researchAreas = [
 
 const currentProjects = [
   {
+    id: 'project-response',
     title: 'Quantum response algorithms',
     description: 'Extending the method to broader multipoles and open-shell systems while reducing circuit cost and improving noise resilience.',
     status: 'Active',
@@ -293,6 +283,7 @@ const currentProjects = [
     domains: ['quantum', 'hybrid']
   },
   {
+    id: 'project-hybrid',
     title: 'Hybrid many-body frameworks',
     description: 'Bridging TDHF and density-functional workflows with quantum subroutines for response calculations.',
     status: 'Design',
@@ -300,6 +291,7 @@ const currentProjects = [
     domains: ['hybrid', 'dynamics', 'structure', 'quantum']
   },
   {
+    id: 'project-sky3d',
     title: 'Sky3D extensions',
     description: 'Adding external fields, analysis tools, and validation pathways for reproducible strength-function studies.',
     status: 'Development',
@@ -307,6 +299,7 @@ const currentProjects = [
     domains: ['dynamics', 'resonance']
   },
   {
+    id: 'project-deformation',
     title: 'Deformation systematics',
     description: 'Resolving the fine structure of giant resonances in deformed nuclei through microscopic modelling and data comparison.',
     status: 'In progress',
@@ -344,11 +337,13 @@ const filteredPublicationList = computed(() => {
   })
 })
 
-const activeDomainDescription = computed(() => {
-  if (!activeDomain.value) return 'Select a domain above to trace how it connects to the current programme.'
-  const domain = researchAreas.find((area) => area.key === activeDomain.value)
-  return `Projects connected to ${domain?.title || 'this domain'} are highlighted below.`
-})
+const visibleAreas = computed(() => activeDomain.value
+  ? researchAreas.filter(area => area.key === activeDomain.value)
+  : researchAreas)
+const projectsFor = key => currentProjects.filter(project => project.domains.includes(key))
+const activeDomainDescription = computed(() => activeDomain.value
+  ? `Highlighted projects relate to ${visibleAreas.value[0].title}.`
+  : 'Showing projects across all research areas.')
 
 const getTabCount = (tab) => {
   if (tab === 'preprints') return preprints.value.length
@@ -384,12 +379,18 @@ const onCardFocus = (event, key) => {
 }
 
 const selectActiveDomain = (key) => {
-  if (activeDomain.value !== key) turnGlass(key)
+  turnGlass(key)
   activeDomain.value = key
 }
 
-const clearActiveDomain = () => {
+const clearActiveDomain = (event) => {
+  const projects = event.currentTarget.closest('.current-projects')
+  const top = projects?.getBoundingClientRect().top
   activeDomain.value = ''
+  // Expanding the overview above should not move the projects out of view.
+  if (projects) requestAnimationFrame(() => {
+    window.scrollBy({ top: projects.getBoundingClientRect().top - top, behavior: 'instant' })
+  })
 }
 
 const toggleAbstract = (key) => {
